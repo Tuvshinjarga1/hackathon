@@ -1,0 +1,7 @@
+# Nothing in this folder is public except the game itself
+*
+!index.html
+!style.css
+!share.jpg
+!js
+!js/*.js

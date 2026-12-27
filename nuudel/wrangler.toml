@@ -1,0 +1,25 @@
+# Where the game lives on the internet. To put up a new version: npx wrangler deploy
+name = "nuudel"
+main = "server/worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# The game's files. Only what .assetsignore lets through is made public.
+[assets]
+directory = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nuudel"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# At most 60 messages a minute from one address (a whole class may share one)
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "2712"
+simple = { limit = 60, period = 60 }
+
+# No visitor logs
+[observability]
+enabled = false

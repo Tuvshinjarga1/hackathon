@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+*.db
+*.db-*
+sample.sql
+admin-key.txt
+sample-links.txt
+local-links.txt

@@ -1,0 +1,17 @@
+name = "tamga"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tamga"
+database_id = "8be6f248-2da1-4675-91dd-238225d9bfb0"
+
+[vars]
+# Зөвшөөрлийн хуудсанд гарах багийн нэр, утас. Хууль ёсоор заавал бичнэ
+TEAM = ""
+# Нүүр хуудсанд жишээний оронд харуулах бодит урчийн шошгоны код
+FEATURED_CODE = ""

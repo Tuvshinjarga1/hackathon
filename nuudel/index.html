@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>Нүүдэл тоглоом</title>
+<meta name="claude:search" content="Нүүдэл (Nuudel) is a turn-based strategy game about Mongolian nomadic herding. Over three years the player reads folk weather signs, chooses a camp on a painted map of twelve hills each season, keeps five kinds of animals alive through dzud winters, and tries to leave half of the grass so the land recovers. Drawn in the style of Mongol zurag painting, in Mongolian and English.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Байгалийн шинжийг уншиж, улирал бүр зөв газраа нүүх монгол тоглоом.">
+<meta name="theme-color" content="#134a7c">
+<!-- What Facebook and Messenger show when someone shares the link -->
+<link rel="canonical" href="https://nuudel.tikaking0.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nuudel.tikaking0.workers.dev/">
+<meta property="og:locale" content="mn_MN">
+<meta property="og:title" content="Нүүдэл: гурван жил малла, нутгаа хойч үедээ үлдээ">
+<meta property="og:description" content="Байгалийн шинжийг уншиж, зудаас түрүүлж нүүх монгол тоглоом. Үнэгүй, бүртгэлгүй.">
+<meta property="og:image" content="https://nuudel.tikaking0.workers.dev/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c5f9e'/%3E%3Cpath d='M4 17q5-7 9-9h6q4 2 9 9z' fill='%23fff'/%3E%3Cpath d='M5 17h22v9H5z' fill='%23fff'/%3E%3Cpath d='M5 17h22v2H5z' fill='%231c5f9e'/%3E%3Cpath d='M13 19h6v7h-6z' fill='%23d2401d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Icons, one line weight, drawn for this game -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C9.5 4.6 6.500 4.300 3.500 5v13.500c3-.7 6-.4 8.500 1.500 2.500-1.900 5.500-2.200 8.500-1.500V5c-3-.7-6-.4-8.500 1.500zM12 6.500V20"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.500 3.500h3l1.500 4.500-2 1.700a12 12 0 0 0 5.300 5.300l1.700-2 4.500 1.500v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/></symbol>
+  <symbol id="i-herd" viewBox="0 0 24 24"><path d="M7.500 9C5 9.500 3 8 3.200 5.800 5.500 5 7.600 6 8.500 7.500M16.500 9c2.500.5 4.500-1 4.300-3.200C18.500 5 16.400 6 15.500 7.500M8 8c1-3 7-3 8 0 .8 4-1 11.500-4 11.500S7.200 12 8 8zM10.300 11.500v.1M13.700 11.500v.1"/></symbol>
+  <symbol id="i-cond" viewBox="0 0 24 24"><path d="M12 20C5.500 15.500 3 12 3.500 8.500 4 5.500 8.500 4 12 8c3.500-4 8-2.500 8.500.5C21 12 18.500 15.500 12 20z"/></symbol>
+  <symbol id="i-hay" viewBox="0 0 24 24"><path d="M4 19.500C4 11 8 5.500 12 4.500c4 1 8 6.500 8 15zM12 4.500v15M8 8.500c0 4 .3 7.500-.5 11M16 8.500c0 4-.3 7.500.5 11M5 14h14"/></symbol>
+  <symbol id="i-land" viewBox="0 0 24 24"><path d="M2.500 19.500C5 13 7.500 9.500 9.500 9.500c2.500 0 4 5 6 5 1 0 1.700-1.500 2.700-1.500 1.300 0 2.300 3 3.300 6.500zM16.500 6.500a2 2 0 1 0 0-.1"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.500c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></symbol>
+  <symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 19.500 10 5l4 6.500 2-3 5 11z"/></symbol>
+  <symbol id="i-way" viewBox="0 0 24 24"><path d="M5 19.500c6 0 1-7 7-7s1-7 7-7M15.500 3l4 2.500-3.500 3"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-bad" viewBox="0 0 24 24"><path d="M12 4 21 19.500H3zM12 10v4.500M12 17v.1"/></symbol>
+  <symbol id="i-less" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-go" viewBox="0 0 24 24"><path d="M4 12h15M13.500 6l6 6-6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8.500 8.500h11v11h-11zM15.500 8.500v-4h-11v11h4"/></symbol>
+  <symbol id="grandpa" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="31" fill="#cfe4f3"/>
+    <path d="M8 64c2-13 11-17 24-17s22 4 24 17z" fill="#1c5f9e"/><path d="M26 47h12l-6 9z" fill="#f2b632"/>
+    <path d="M17 27c0 16 6 23 15 23s15-7 15-23z" fill="#d99f72"/>
+    <path d="M22 38c3-3 7-2 10 0 3-2 7-3 10 0 0 9-4 16-10 17-6-1-10-8-10-17z" fill="#fff"/>
+    <path d="M27.500 41.500c3 2 6 2 9 0" fill="none" stroke="#a8492f" stroke-width="2" stroke-linecap="round"/>
+    <path d="M21.500 31.500c1.500-1.500 4.500-1.500 6 0M36.500 31.500c1.500-1.500 4.500-1.500 6 0" fill="none" stroke="#14283a" stroke-width="2" stroke-linecap="round"/>
+    <path d="M20.500 27.500c2-1.500 5-1.500 7 0M36.500 27.500c2-1.500 5-1.500 7 0" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>
+    <path d="M14 25c0-3 1-5 2-6 5-7 11-9 16-9s11 2 16 9c1 1 2 3 2 6-10-3-26-3-36 0z" fill="#14283a"/>
+    <path d="M18 18c4-7 9-10 14-10s10 3 14 10c-9-3-19-3-28 0z" fill="#d2401d"/><circle cx="32" cy="7" r="3.500" fill="#f2b632"/>
+  </symbol>
+</svg>
+
+<main class="app" id="app" data-screen="title">
+  <header class="bar">
+    <div class="when" id="when"></div>
+    <ol class="steps" id="steps"></ol>
+    <div class="tools">
+      <button type="button" class="tool" id="open-book"><svg><use href="#i-book"/></svg></button>
+      <button type="button" class="tool" id="sound"><svg><use id="sound-icon" href="#i-sound"/></svg></button>
+      <button type="button" class="tool words" id="lang"></button>
+    </div>
+  </header>
+
+  <section class="stage" id="stage">
+    <canvas class="land" aria-hidden="true"></canvas>
+    <canvas class="land" aria-hidden="true"></canvas>
+    <canvas class="life" aria-hidden="true"></canvas>
+    <div class="slips" id="slips" role="group"></div>
+    <div class="cover" id="cover">
+      <h1 id="name">
+        <!-- Lettering for this game: the two Ү are drawn as ram's horns -->
+        <svg viewBox="-4 -4 638 146" role="img" aria-label="Нүүдэл">
+          <defs>
+            <g id="letters" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 14v106M80 14v106M14 66h66"/>
+              <path d="M152 74c-6-22-7-54-24-58-14-3-19 16-6 20M152 74c6-22 7-54 24-58 14-3 19 16 6 20M152 72v48"/>
+              <path d="M262 74c-6-22-7-54-24-58-14-3-19 16-6 20M262 74c6-22 7-54 24-58 14-3 19 16 6 20M262 72v48"/>
+              <path d="M330 126v-20h88v20M344 104c10-28 11-56 11-90h48v90"/>
+              <path d="M452 30c14-18 64-24 66 36 1 58-52 64-68 38M476 66h40"/>
+              <path d="M548 112c20 8 24-14 26-44l4-54h42v106"/>
+            </g>
+          </defs>
+          <use href="#letters" stroke="#14283a" stroke-width="25"/>
+          <use href="#letters" stroke="#fff" stroke-width="20"/>
+          <use href="#letters" stroke="#d2401d" stroke-width="14"/>
+        </svg>
+      </h1>
+      <p id="tagline"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="panel">
+    <button type="button" class="stats" id="stats" aria-expanded="false" aria-controls="help"></button>
+    <dl class="help" id="help" hidden></dl>
+    <div class="body" id="body"></div>
+    <div class="foot" id="foot"></div>
+  </section>
+</main>
+
+<dialog class="book" id="book" aria-labelledby="book-title">
+  <div class="book-head">
+    <h2 id="book-title" tabindex="-1"></h2>
+    <button type="button" class="tool" id="close-book"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="book-body" id="book-body"></div>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/art.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/count.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

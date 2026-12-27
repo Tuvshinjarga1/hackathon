@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page cannot send anything out: photos stay on this computer. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; img-src data: blob:">
+<title>Анхны нүд</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1 data-t="title"></h1>
+      <p class="lead" data-t="lead"></p>
+    </div>
+    <button type="button" class="plain" id="lang"></button>
+  </header>
+
+  <main>
+    <section class="drift" aria-labelledby="drift-title">
+      <div class="bar">
+        <div>
+          <h2 id="drift-title" data-t="driftTitle"></h2>
+          <p class="note" data-t="drill"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="main" id="go" data-t="go" disabled></button>
+          <button type="button" class="plain" id="other" data-t="other"></button>
+        </div>
+      </div>
+      <div class="plan" id="plan" aria-hidden="true"></div>
+      <ol class="stations" id="stations"></ol>
+    </section>
+
+    <section class="verdict" id="verdict" aria-live="polite" hidden></section>
+
+    <section class="look" aria-labelledby="look-title">
+      <figure class="stage" id="stage">
+        <canvas id="after"></canvas>
+        <svg id="marks" aria-hidden="true"></svg>
+        <canvas id="before"></canvas>
+        <span class="side left" data-t="before"></span>
+        <span class="side right" data-t="after"></span>
+        <input type="range" id="slide" min="0" max="100" value="50">
+        <i class="divider" aria-hidden="true"></i>
+      </figure>
+      <div class="facts">
+        <h2 id="look-title"></h2>
+        <div id="facts"></div>
+      </div>
+    </section>
+
+    <section class="own" aria-labelledby="own-title">
+      <div>
+        <h2 id="own-title" data-t="ownTitle"></h2>
+        <p data-t="ownHow"></p>
+        <p class="note" data-t="ownPrivate"></p>
+        <button type="button" class="plain" id="camera-switch" aria-expanded="false" aria-controls="camera"></button>
+        <div class="camera" id="camera" hidden>
+          <video id="video" autoplay playsinline muted></video>
+          <select id="lens"></select>
+          <div class="actions">
+            <button type="button" class="main" data-shot="before" data-t="shootBefore"></button>
+            <button type="button" class="main" data-shot="after" data-t="shootAfter"></button>
+          </div>
+        </div>
+      </div>
+      <form id="own">
+        <label class="file"><span data-t="ownBefore"></span><canvas width="4" height="3"></canvas><b data-t="choose"></b><input type="file" accept="image/*" name="before"></label>
+        <label class="file"><span data-t="ownAfter"></span><canvas width="4" height="3"></canvas><b data-t="choose"></b><input type="file" accept="image/*" name="after"></label>
+        <label class="metres"><span data-t="ownWidth"></span><input type="number" name="metres" min="0.2" max="20" step="0.1" value="3" required></label>
+        <button type="submit" class="main" data-t="ownGo"></button>
+        <p class="error" id="own-error" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="proof" aria-labelledby="proof-title">
+      <h2 id="proof-title" data-t="proofTitle"></h2>
+      <div id="proof"></div>
+    </section>
+  </main>
+</div>
+
+<section class="report" id="report" aria-hidden="true"></section>
+
+<script src="vision.js"></script>
+<script src="synth.js"></script>
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
