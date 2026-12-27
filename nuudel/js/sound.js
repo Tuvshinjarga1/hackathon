@@ -104,10 +104,32 @@
         s.start(when, Math.random() * 2, 0.09);
       }
     },
+    /** One short noise for one movement of the hand. A step gives it a note, higher as things go well. */
+    hit(kind, step = null) {
+      if (!ctx || !on) return;
+      const now = ctx.currentTime;
+      const [type, from, to, loud, length] = {
+        snip: ['highpass', 3200, 5200, 0.5, 0.05], swish: ['bandpass', 900, 3000, 0.9, 0.14], comb: ['bandpass', 1500, 2400, 0.5, 0.07], chop: ['lowpass', 900, 160, 1.6, 0.13], step: ['lowpass', 420, 200, 0.7, 0.07],
+        dig: ['bandpass', 500, 900, 0.8, 0.09], pour: ['bandpass', 700, 1300, 0.7, 0.4], thud: ['lowpass', 300, 90, 1.8, 0.2], pop: ['bandpass', 1200, 500, 0.6, 0.05],
+      }[kind];
+      const s = ctx.createBufferSource();
+      s.buffer = noise;
+      s.playbackRate.value = 2;
+      const f = ctx.createBiquadFilter();
+      f.type = type;
+      f.frequency.setValueAtTime(from, now);
+      f.frequency.exponentialRampToValueAtTime(to, now + length);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(loud, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + length);
+      s.connect(f).connect(g).connect(out);
+      s.start(now, Math.random() * 2, length + 0.02);
+      if (step !== null) pluck(step, now, 0.2, 0.9);
+    },
     play(kind) {
       if (!ctx || !on) return;
       const now = ctx.currentTime + 0.02;
-      const notes = { pick: [[9, 0]], good: [[7, 0], [9, 0.12], [12, 0.24]], bad: [[4, 0], [1, 0.26]], learn: [[10, 0], [12, 0.1]], end: [[5, 0], [7, 0.2], [9, 0.4], [10, 0.6], [12, 0.9]] }[kind] || [];
+      const notes = { pick: [[9, 0]], good: [[7, 0], [9, 0.12], [12, 0.24]], bad: [[4, 0], [1, 0.26]], learn: [[10, 0], [12, 0.1]], right: [[9, 0], [12, 0.09], [14, 0.18]], wrong: [[5, 0], [4, 0.16]], star: [[12, 0]], end: [[5, 0], [7, 0.2], [9, 0.4], [10, 0.6], [12, 0.9]] }[kind] || [];
       for (const [note, after] of notes) pluck(note, now + after, kind === 'pick' ? 0.14 : 0.22, 1.6);
     },
   };

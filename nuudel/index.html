@@ -8,18 +8,20 @@
 <meta name="description" content="Байгалийн шинжийг уншиж, улирал бүр зөв газраа нүүх монгол тоглоом.">
 <meta name="theme-color" content="#134a7c">
 <!-- What Facebook and Messenger show when someone shares the link -->
-<link rel="canonical" href="https://nuudel.tikaking0.workers.dev/">
+<link rel="canonical" href="https://nuudel.happy-solutions.workers.dev/">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://nuudel.tikaking0.workers.dev/">
+<meta property="og:url" content="https://nuudel.happy-solutions.workers.dev/">
 <meta property="og:locale" content="mn_MN">
 <meta property="og:title" content="Нүүдэл: гурван жил малла, нутгаа хойч үедээ үлдээ">
 <meta property="og:description" content="Байгалийн шинжийг уншиж, зудаас түрүүлж нүүх монгол тоглоом. Үнэгүй, бүртгэлгүй.">
-<meta property="og:image" content="https://nuudel.tikaking0.workers.dev/share.jpg">
+<meta property="og:image" content="https://nuudel.happy-solutions.workers.dev/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c5f9e'/%3E%3Cpath d='M4 17q5-7 9-9h6q4 2 9 9z' fill='%23fff'/%3E%3Cpath d='M5 17h22v9H5z' fill='%23fff'/%3E%3Cpath d='M5 17h22v2H5z' fill='%231c5f9e'/%3E%3Cpath d='M13 19h6v7h-6z' fill='%23d2401d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css" id="skin">
+<link rel="stylesheet" href="play.css">
+<script src="js/skin.js"></script>
 </head>
 <body>
 
@@ -35,25 +37,16 @@
   <symbol id="i-land" viewBox="0 0 24 24"><path d="M2.500 19.500C5 13 7.500 9.500 9.500 9.500c2.500 0 4 5 6 5 1 0 1.700-1.500 2.700-1.500 1.300 0 2.300 3 3.300 6.500zM16.500 6.500a2 2 0 1 0 0-.1"/></symbol>
   <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.500c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></symbol>
   <symbol id="i-wall" viewBox="0 0 24 24"><path d="M3 19.500 10 5l4 6.500 2-3 5 11z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/></symbol>
   <symbol id="i-way" viewBox="0 0 24 24"><path d="M5 19.500c6 0 1-7 7-7s1-7 7-7M15.500 3l4 2.500-3.500 3"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
   <symbol id="i-bad" viewBox="0 0 24 24"><path d="M12 4 21 19.500H3zM12 10v4.500M12 17v.1"/></symbol>
-  <symbol id="i-less" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-look" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 13.500h16M9 16.500h6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M10.500 6l-6 6 6 6"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M4 12h15M13.500 6l6 6-6 6"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8.500 8.500h11v11h-11zM15.500 8.500v-4h-11v11h4"/></symbol>
-  <symbol id="grandpa" viewBox="0 0 64 64">
-    <circle cx="32" cy="32" r="31" fill="#cfe4f3"/>
-    <path d="M8 64c2-13 11-17 24-17s22 4 24 17z" fill="#1c5f9e"/><path d="M26 47h12l-6 9z" fill="#f2b632"/>
-    <path d="M17 27c0 16 6 23 15 23s15-7 15-23z" fill="#d99f72"/>
-    <path d="M22 38c3-3 7-2 10 0 3-2 7-3 10 0 0 9-4 16-10 17-6-1-10-8-10-17z" fill="#fff"/>
-    <path d="M27.500 41.500c3 2 6 2 9 0" fill="none" stroke="#a8492f" stroke-width="2" stroke-linecap="round"/>
-    <path d="M21.500 31.500c1.500-1.500 4.500-1.500 6 0M36.500 31.500c1.500-1.500 4.500-1.500 6 0" fill="none" stroke="#14283a" stroke-width="2" stroke-linecap="round"/>
-    <path d="M20.500 27.500c2-1.500 5-1.500 7 0M36.500 27.500c2-1.500 5-1.500 7 0" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>
-    <path d="M14 25c0-3 1-5 2-6 5-7 11-9 16-9s11 2 16 9c1 1 2 3 2 6-10-3-26-3-36 0z" fill="#14283a"/>
-    <path d="M18 18c4-7 9-10 14-10s10 3 14 10c-9-3-19-3-28 0z" fill="#d2401d"/><circle cx="32" cy="7" r="3.500" fill="#f2b632"/>
-  </symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.600l2.900 6 6.600.9-4.800 4.600 1.200 6.500-5.900-3.200-5.900 3.200 1.200-6.500L2.500 9.500l6.600-.9z"/></symbol>
 </svg>
 
 <main class="app" id="app" data-screen="title">
@@ -62,16 +55,26 @@
     <ol class="steps" id="steps"></ol>
     <div class="tools">
       <button type="button" class="tool" id="open-book"><svg><use href="#i-book"/></svg></button>
+      <button type="button" class="tool" id="look"><svg><use href="#i-look"/></svg></button>
       <button type="button" class="tool" id="sound"><svg><use id="sound-icon" href="#i-sound"/></svg></button>
       <button type="button" class="tool words" id="lang"></button>
     </div>
   </header>
+
+  <!-- How things stand is always at the top, the choice always at the bottom -->
+  <section class="status" id="status">
+    <button type="button" class="stats" id="stats" aria-expanded="false" aria-controls="help"></button>
+    <dl class="help" id="help" hidden></dl>
+  </section>
+
+  <section class="omen" id="omen" hidden></section>
 
   <section class="stage" id="stage">
     <canvas class="land" aria-hidden="true"></canvas>
     <canvas class="land" aria-hidden="true"></canvas>
     <canvas class="life" aria-hidden="true"></canvas>
     <div class="slips" id="slips" role="group"></div>
+    <ul class="key" id="key"></ul>
     <div class="cover" id="cover">
       <h1 id="name">
         <!-- Lettering for this game: the two Ү are drawn as ram's horns -->
@@ -96,8 +99,6 @@
   </section>
 
   <section class="panel" id="panel">
-    <button type="button" class="stats" id="stats" aria-expanded="false" aria-controls="help"></button>
-    <dl class="help" id="help" hidden></dl>
     <div class="body" id="body"></div>
     <div class="foot" id="foot"></div>
   </section>
@@ -111,11 +112,40 @@
   <div class="book-body" id="book-body"></div>
 </dialog>
 
+<!-- After every move: the trouble at the camp, the sign and what came of the season -->
+<dialog class="pop" id="pop" aria-labelledby="pop-title">
+  <div class="pop-body" id="pop-body"></div>
+  <div class="pop-foot" id="pop-foot"></div>
+</dialog>
+
+<!-- The season's work and the reading of signs, done by hand: js/play.js -->
+<dialog class="play" id="play" aria-labelledby="play-title">
+  <div class="play-field">
+    <canvas class="play-canvas" id="play-canvas" tabindex="0" role="application"></canvas>
+    <div class="play-quiz" id="play-quiz" hidden></div>
+    <div class="play-spots" id="play-spots"></div>
+    <div class="play-top">
+      <button type="button" class="tool" id="play-out" data-act="out"><svg><use href="#i-close"/></svg></button>
+      <div class="play-bar" id="play-bar" aria-hidden="true"><i class="fill" id="play-fill"></i><span id="play-marks"></span></div>
+      <button type="button" class="tool" id="play-help" data-act="help" hidden>?</button>
+    </div>
+    <p class="play-label" id="play-label" role="status" hidden></p>
+    <p class="play-how" id="play-how" hidden></p>
+  </div>
+  <div class="play-sheet">
+    <canvas class="play-grandpa" data-grandpa="" aria-hidden="true"></canvas>
+    <div class="play-say" id="play-say" aria-live="polite"></div>
+    <div class="play-acts" id="play-acts"></div>
+  </div>
+</dialog>
+
 <script src="js/data.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/art.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/play.js"></script>
+<script src="js/film.js"></script>
 <script src="js/count.js"></script>
 <script src="js/main.js"></script>
 </body>

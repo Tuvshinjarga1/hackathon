@@ -84,6 +84,7 @@
     cow: ['#8c4527', '#5a3324', '#b9733f'], horse: ['#7a3d1c', '#4a2a1c', '#b0713a', '#d8c3a0'], camel: ['#c48a48', '#b5793a'],
   };
 
+  const eye = (c, x, y) => blob(c, x, y, 0.026, 0.03, '#1a120e');
   const ANIMAL = {
     sheep(c, coat, head, step) {
       legs(c, [-0.3, -0.18, 0.2, 0.32], -0.3, '#3b302b', 0.075, step);
@@ -96,40 +97,51 @@
       c.beginPath(); c.arc(-0.1, -0.34, 0.27, 0.1, Math.PI - 0.1); c.fillStyle = 'rgba(70,95,120,.2)'; c.fill();
       shape(c, [[hx - 0.14, hy - 0.12], [hx + 0.06, hy - 0.13], [hx + 0.2, hy + 0.1], [hx + 0.08, hy + 0.17], [hx - 0.12, hy + 0.08]], '#4a3830');
       line(c, [[hx - 0.1, hy - 0.08], [hx - 0.24, hy + 0.02]], '#4a3830', 0.09);
+      blob(c, hx + 0.03, hy - 0.03, 0.03, 0.034, '#ffffff'); eye(c, hx + 0.036, hy - 0.028);
     },
     goat(c, coat, head, step) {
       legs(c, [-0.32, -0.2, 0.2, 0.32], -0.32, mix(coat, '#201a18', 0.5), 0.075, step);
+      const [hx, hy] = head ? [0.66, -0.3] : [0.6, -0.92];
+      line(c, [[0.36, -0.6], [hx - 0.04, hy + 0.06]], INK, 0.27); // the outline of the neck lies under the body
       shape(c, [[-0.5, -0.62], [-0.2, -0.78], [0.2, -0.74], [0.44, -0.7], [0.42, -0.36], [0, -0.28], [-0.44, -0.34]], coat, INK, 0.045);
       line(c, [[-0.5, -0.64], [-0.6, -0.8]], coat, 0.1);
-      const [hx, hy] = head ? [0.66, -0.3] : [0.6, -0.92];
       line(c, [[0.36, -0.6], [hx - 0.04, hy + 0.06]], coat, 0.2);
       shape(c, [[hx - 0.12, hy - 0.1], [hx + 0.08, hy - 0.08], [hx + 0.24, hy + 0.1], [hx + 0.1, hy + 0.16], [hx - 0.08, hy + 0.1]], coat, INK, 0.035);
       line(c, [[hx - 0.05, hy - 0.1], [hx - 0.14, hy - 0.32], [hx - 0.32, hy - 0.38]], '#54483c', 0.07);
       line(c, [[hx + 0.12, hy + 0.14], [hx + 0.1, hy + 0.32]], mix(coat, '#ffffff', 0.35), 0.07);
+      eye(c, hx + 0.04, hy);
     },
     cow(c, coat, head, step) {
       legs(c, [-0.44, -0.3, 0.3, 0.44], -0.36, mix(coat, '#1d120d', 0.45), 0.11, step);
+      const [hx, hy] = head ? [0.84, -0.3] : [0.82, -0.86];
+      line(c, [[0.5, -0.68], [hx - 0.06, hy]], INK, 0.38);
       shape(c, [[-0.64, -0.8], [-0.2, -0.88], [0.3, -0.9], [0.58, -0.8], [0.56, -0.42], [0.1, -0.3], [-0.5, -0.34]], coat, INK, 0.045);
       shape(c, [[-0.24, -0.84], [0.1, -0.86], [0.04, -0.6], [-0.2, -0.56]], '#f4eee2');
       line(c, [[-0.64, -0.76], [-0.74, -0.5], [-0.7, -0.28]], mix(coat, '#1d120d', 0.4), 0.06);
-      const [hx, hy] = head ? [0.84, -0.3] : [0.82, -0.86];
-      line(c, [[0.5, -0.68], [hx - 0.06, hy]], coat, 0.3);
+      line(c, [[0.46, -0.66], [hx - 0.06, hy]], coat, 0.3);
+      const horn = (pts) => { line(c, pts, INK, 0.095); line(c, pts, '#efe6cf', 0.058); };
+      horn([[hx + 0.03, hy - 0.13], [hx + 0.09, hy - 0.26], [hx + 0.2, hy - 0.3]]);
       shape(c, [[hx - 0.16, hy - 0.15], [hx + 0.08, hy - 0.14], [hx + 0.26, hy + 0.08], [hx + 0.2, hy + 0.2], [hx - 0.1, hy + 0.14]], coat, INK, 0.035);
       blob(c, hx + 0.21, hy + 0.12, 0.09, 0.08, '#e6cdb8');
-      line(c, [[hx - 0.08, hy - 0.14], [hx - 0.12, hy - 0.32], [hx + 0.02, hy - 0.4]], '#efe6cf', 0.075);
+      horn([[hx - 0.09, hy - 0.14], [hx - 0.13, hy - 0.29], [hx - 0.01, hy - 0.36]]);
+      line(c, [[hx - 0.14, hy - 0.06], [hx - 0.27, hy]], INK, 0.12); line(c, [[hx - 0.14, hy - 0.06], [hx - 0.27, hy]], mix(coat, '#1d120d', 0.25), 0.075);
+      eye(c, hx + 0.05, hy - 0.02); blob(c, hx + 0.24, hy + 0.1, 0.012, 0.016, '#8a5f4a');
     },
     horse(c, coat, head, step) {
       const dark = mix(coat, '#17100c', 0.6);
       line(c, [[-0.52, -0.84], [-0.74, -0.68], [-0.72, -0.24]], dark, 0.15);
       legs(c, [-0.42, -0.3, 0.28, 0.42], -0.44, mix(coat, '#17100c', 0.3), 0.095, step);
-      shape(c, [[-0.58, -0.82], [-0.3, -0.96], [0.1, -0.86], [0.42, -0.94], [0.5, -0.66], [0.2, -0.46], [-0.3, -0.48], [-0.56, -0.56]], coat, INK, 0.04);
       const [hx, hy] = head ? [0.86, -0.28] : [0.78, -1.3];
-      shape(c, [[0.26, -0.92], [hx - 0.2, hy - 0.06], [hx - 0.02, hy + 0.12], [0.52, -0.62]], coat);
+      const neck = [[0.26, -0.92], [hx - 0.2, hy - 0.06], [hx - 0.02, hy + 0.12], [0.46, -0.7]];
+      shape(c, neck, coat, INK, 0.08);
+      shape(c, [[-0.58, -0.82], [-0.3, -0.96], [0.1, -0.86], [0.42, -0.94], [0.5, -0.66], [0.2, -0.46], [-0.3, -0.48], [-0.56, -0.56]], coat, INK, 0.04);
+      shape(c, neck, coat);
       shape(c, head
         ? [[hx - 0.14, hy - 0.16], [hx + 0.06, hy - 0.06], [hx + 0.16, hy + 0.2], [hx + 0.02, hy + 0.24], [hx - 0.16, hy + 0.04]]
         : [[hx - 0.18, hy - 0.12], [hx + 0.04, hy - 0.1], [hx + 0.32, hy + 0.12], [hx + 0.24, hy + 0.24], [hx - 0.12, hy + 0.12]], coat, INK, 0.035);
       line(c, head ? [[0.3, -0.98], [0.56, -0.78], [hx - 0.18, hy - 0.14]] : [[0.24, -0.98], [0.4, -1.2], [hx - 0.2, hy - 0.16]], dark, 0.14);
-      line(c, [[hx - 0.12, hy - 0.12], [hx - 0.1, hy - 0.26]], coat, 0.07);
+      line(c, [[hx - 0.12, hy - 0.12], [hx - 0.1, hy - 0.26]], INK, 0.12); line(c, [[hx - 0.12, hy - 0.12], [hx - 0.1, hy - 0.26]], coat, 0.07);
+      if (head) eye(c, hx, hy); else eye(c, hx + 0.04, hy); // it looks ahead
     },
     camel(c, coat, head, step) {
       const dark = mix(coat, '#4a2a12', 0.5);
@@ -140,6 +152,7 @@
       line(c, [[-0.62, -0.9], [-0.72, -0.66]], dark, 0.07);
       const [hx, hy] = head ? [0.98, -0.36] : [0.98, -1.4];
       line(c, head ? [[0.46, -0.8], [0.72, -0.5], [hx - 0.08, hy]] : [[0.46, -0.8], [0.76, -0.78], [0.84, -1.16], [hx - 0.08, hy + 0.02]], coat, 0.2);
+      eye(c, hx + 0.04, hy - 0.02);
       if (!head) line(c, [[0.52, -0.66], [0.8, -0.66], [0.88, -1.0]], dark, 0.08);
       shape(c, [[hx - 0.16, hy - 0.1], [hx + 0.06, hy - 0.1], [hx + 0.28, hy + 0.04], [hx + 0.2, hy + 0.15], [hx - 0.1, hy + 0.12]], coat, INK, 0.035);
     },
@@ -165,6 +178,30 @@
       blob(c, -0.03, -1.68, 0.14, 0.16, '#d79f73', INK, 0.03);
       shape(c, [[-0.22, -1.74], [-0.02, -2.04], [0.16, -1.74]], '#c73a22', INK, 0.03);
       line(c, [[-0.22, -1.74], [0.17, -1.74]], '#3a2a22', 0.1);
+    });
+  }
+
+  /**
+   * Somebody standing in a deel. arm: 0 hangs, 1 is raised in front. The old man has a white beard.
+   */
+  function person(c, x, y, size, { flip = false, deel = '#1f5f9e', sash = '#efa12e', old = false, arm = 0, step = 0, ladle = false } = {}) {
+    at(c, x, y, size, flip, () => {
+      blob(c, 0, 0.01, 0.34, 0.07, 'rgba(24,44,54,.25)');
+      for (const k of [-1, 1]) line(c, [[k * 0.1 + step * k, -0.2], [k * 0.12 + step * k, -0.02], [k * 0.12 + step * k + 0.1, -0.02]], '#3a2a22', 0.13);
+      const hand = [0.22 + arm * 0.34, -0.62 - arm * 0.5];
+      line(c, [[-0.18, -1.02], [-0.32, -0.8], [-0.28, -0.56]], INK, 0.2); line(c, [[-0.18, -1.02], [-0.32, -0.8], [-0.28, -0.56]], deel, 0.15);
+      shape(c, [[-0.22, -1.1], [0.2, -1.1], [0.27, -0.68], [0.36, -0.12], [0, -0.07], [-0.36, -0.12], [-0.27, -0.68]], deel, INK, 0.04);
+      line(c, [[-0.02, -1.1], [0.16, -0.94], [0.17, -0.72]], sash, 0.045);
+      line(c, [[-0.27, -0.64], [0.27, -0.64]], sash, 0.12);
+      line(c, [[0.14, -1.0], [0.26, -0.84 - arm * 0.1], hand], INK, 0.2); line(c, [[0.14, -1.0], [0.26, -0.84 - arm * 0.1], hand], deel, 0.15);
+      blob(c, hand[0], hand[1], 0.075, 0.075, '#d79f73', INK, 0.03);
+      if (ladle) { line(c, [hand, [hand[0] + 0.3, hand[1] - 0.16]], '#a9793f', 0.05); blob(c, hand[0] + 0.33, hand[1] - 0.18, 0.08, 0.05, '#f6e6c0', INK, 0.025); }
+      blob(c, 0.02, -1.3, 0.19, 0.21, '#d79f73', INK, 0.035);
+      if (old) shape(c, [[-0.02, -1.26], [0.2, -1.27], [0.2, -1.08], [0.11, -0.94], [0, -1.1]], '#ffffff', INK, 0.025);
+      blob(c, 0.1, -1.33, 0.025, 0.03, INK);
+      if (old) line(c, [[0.05, -1.39], [0.15, -1.4]], '#ffffff', 0.035);
+      shape(c, [[-0.24, -1.4], [-0.12, -1.56], [0.02, -1.68], [0.16, -1.56], [0.27, -1.4]], '#c73a22', INK, 0.035);
+      line(c, [[-0.24, -1.4], [0.27, -1.4]], '#2c211b', 0.1); blob(c, 0.02, -1.69, 0.045, 0.045, '#f2b632', INK, 0.02);
     });
   }
 
@@ -356,6 +393,144 @@
     smokeup(c) { skyBox(c, '#6fbbe4', '#e9f4ea'); ground(c, '#9fc062', 80); puffs(c, 54, 38, 58, { lean: 0, phase: 0.3 }); ger(c, 50, 86, 56); },
     graze(c) { skyBox(c, '#7ac0e4', '#e6f3df'); ground(c, '#8fc05c', 60); animal(c, 'horse', 34, 76, 34, { graze: true, coat: 2 }); animal(c, 'sheep', 74, 74, 24, { graze: true }); animal(c, 'sheep', 60, 94, 26, { graze: true, flip: true, coat: 2 }); animal(c, 'goat', 20, 96, 26, { coat: 0 }); },
   };
+  const flakes = (c, list) => { for (const [x, y, r] of list) blob(c, x, y, r, r, '#ffffff'); };
+  /** And one for each trouble at the camp. */
+  const TROUBLE = {
+    ice(c) {
+      skyBox(c, '#8fb2d6', '#e9f1f7'); shape(c, [[-6, 50], [22, 30], [48, 46], [74, 28], [106, 48], [106, 110], [-6, 110]], '#a9bfd4'); ground(c, '#f4f8fb', 56);
+      shape(c, [[-6, 74], [24, 66], [62, 68], [106, 62], [106, 98], [60, 104], [20, 100], [-6, 104]], '#a6d3ec', INK, 1.6);
+      for (const p of [[[12, 82], [28, 78], [38, 86]], [[70, 88], [84, 80], [98, 84]], [[60, 72], [68, 78], [84, 74]]]) line(c, p, '#ffffff', 1.8, false);
+      blob(c, 50, 86, 17, 7.5, '#1d5c8f', INK, 1.8); blob(c, 47, 85, 8, 2.4, 'rgba(255,255,255,.35)');
+      line(c, [[74, 34], [57, 78]], '#8a5a2c', 3.6, false); line(c, [[59.500, 72], [56, 82]], '#54616b', 5, false);
+      animal(c, 'cow', 22, 72, 30, { graze: true });
+    },
+    snow(c) {
+      skyBox(c, '#8ea6c4', '#dfe8f1'); larch(c, 82, 56, 44, 'winter'); larch(c, 94, 60, 36, 'winter'); ground(c, '#e6eef5', 52);
+      animal(c, 'horse', 30, 74, 34, { graze: true, coat: 1 }); animal(c, 'sheep', 66, 80, 28); animal(c, 'sheep', 88, 86, 26, { flip: true });
+      shape(c, [[-6, 74], [22, 66], [48, 76], [70, 70], [106, 78], [106, 110], [-6, 110]], '#ffffff', 'rgba(60,90,125,.45)', 1.4);
+      for (const [x, y] of [[20, 88], [54, 92], [84, 94]]) line(c, [[x - 8, y], [x, y - 3], [x + 9, y]], '#c5d5e4', 2);
+      flakes(c, [[10, 14, 2.4], [26, 30, 2], [42, 10, 2.6], [56, 26, 2], [70, 12, 2.4], [90, 22, 2.2], [14, 46, 2], [48, 44, 2.2]]);
+    },
+    dust(c) {
+      skyBox(c, '#b9743c', '#ecc48a'); blob(c, 74, 22, 9, 9, '#f6dc9c'); ground(c, '#b98a4e', 78); ger(c, 30, 88, 40);
+      animal(c, 'sheep', 72, 90, 24, { graze: true }); animal(c, 'sheep', 90, 95, 22, { graze: true });
+      for (const [y, w, a] of [[16, 7, 0.55], [34, 10, 0.6], [50, 8, 0.55], [66, 9, 0.6], [82, 5, 0.45]]) line(c, [[-4, y + 3], [24, y - 5], [52, y + 5], [80, y - 4], [104, y + 2]], `rgba(150,88,42,${a})`, w);
+      for (const y of [25, 42, 59, 74]) line(c, [[8, y], [34, y - 4], [58, y + 3], [70, y - 3], [64, y - 8]], 'rgba(255,238,205,.75)', 1.8);
+    },
+    wolf(c) {
+      skyBox(c, '#16294a', '#47638c'); blob(c, 66, 30, 17, 17, '#f7edc4'); flakes(c, [[12, 14, 1.2], [28, 26, 1], [40, 10, 1.3], [90, 12, 1.1], [92, 46, 1], [16, 44, 1]]);
+      shape(c, [[-6, 84], [26, 66], [58, 74], [84, 62], [106, 72], [106, 110], [-6, 110]], '#26503f');
+      line(c, [[42, 72], [32, 77], [23, 72]], '#4a5663', 7); line(c, [[25, 73], [21, 70]], '#dfe5ea', 5);
+      shape(c, [[38, 77], [38, 62], [44, 50], [51, 41], [52, 33], [46, 25], [55, 27], [60, 24], [76, 11], [78, 15], [68, 29], [63, 36], [64, 50], [66, 77], [60, 77], [59, 62], [54, 66], [53, 77]], '#4a5663', '#0e161d', 1.8, false);
+      shape(c, [[61, 38], [63, 50], [61, 60], [57, 50]], '#c9d2da'); line(c, [[66, 26], [75, 15.500]], '#0e161d', 1.2); blob(c, 60, 29, 1.3, 1.3, '#f5cd3c'); blob(c, 77, 12.500, 1.8, 1.6, '#0e161d'); ger(c, 16, 98, 26);
+    },
+    calf(c) {
+      skyBox(c, '#86c3e2', '#f1edd2'); shape(c, [[-6, 56], [30, 42], [66, 54], [106, 40], [106, 110], [-6, 110]], '#c5bd74'); ground(c, '#a9bf66', 76);
+      animal(c, 'camel', 36, 86, 42); animal(c, 'camel', 82, 92, 20, { flip: true, coat: 1 });
+      for (const [x, y] of [[74, 26], [86, 16]]) { line(c, [[x, y], [x, y - 11], [x + 6, y - 13]], INK, 2, false); blob(c, x - 2, y, 3.4, 2.6, INK); }
+      for (const [x, y] of [[8, 96], [58, 97], [94, 98]]) tuft(c, x, y, 9, '#5f9a44', 2);
+    },
+  };
+  /** What a sign can mean: the answers to choose from. */
+  const crack = (c, list, color, w) => { for (const p of list) line(c, p, color, w, false); };
+  const WEATHER = {
+    drought(c) {
+      skyBox(c, '#f0b04e', '#fbe7b4'); blob(c, 50, 30, 17, 17, '#f7d35a', '#c9761a', 2);
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; line(c, [[50 + Math.cos(a) * 22, 30 + Math.sin(a) * 22], [50 + Math.cos(a) * 28, 30 + Math.sin(a) * 28]], '#d2401d', 3, false); }
+      ground(c, '#cf9f6c', 66);
+      crack(c, [[[10, 74], [24, 80], [20, 92]], [[24, 80], [44, 76], [52, 86], [46, 98]], [[52, 86], [72, 82], [84, 90]], [[72, 82], [78, 72]], [[84, 90], [98, 86]]], '#7d5230', 2.2);
+    },
+    rain(c) {
+      skyBox(c, '#5f93b8', '#cfe6ea'); ground(c, '#4fae5e', 70); cloud(c, 48, 32, 25, '#e6eef3', 'rgba(28,60,95,.75)');
+      for (const [x, y] of [[18, 48], [34, 54], [50, 48], [66, 54], [82, 48], [26, 66], [58, 66], [74, 68]]) line(c, [[x, y], [x - 4, y + 11]], '#1c5f9e', 3.4, false);
+      for (const [x, y] of [[16, 92], [40, 96], [64, 92], [86, 96]]) tuft(c, x, y, 15, '#1f7a3f', 3);
+    },
+    normal(c) {
+      skyBox(c, '#5cb4e6', '#e2f4f2'); blob(c, 74, 24, 11, 11, '#f7b733', '#c9761a', 1.4); cloud(c, 30, 32, 13);
+      shape(c, [[-6, 66], [26, 44], [54, 62], [80, 48], [106, 62], [106, 110], [-6, 110]], '#4c9d72'); ground(c, '#8cc85a', 72); ger(c, 38, 90, 34); animal(c, 'sheep', 78, 90, 20, { graze: true });
+    },
+    white(c) {
+      skyBox(c, '#7f97b8', '#dfe8f1'); ground(c, '#f7fafc', 46); ger(c, 48, 84, 46);
+      shape(c, [[-6, 78], [22, 68], [46, 76], [70, 68], [106, 76], [106, 110], [-6, 110]], '#ffffff', 'rgba(60,90,125,.5)', 1.8);
+      shape(c, [[24, 60], [36, 55], [48, 52], [60, 55], [72, 60], [60, 62], [36, 62]], '#ffffff');
+      flakes(c, [[12, 14, 3.4], [30, 26, 2.8], [46, 10, 3.6], [62, 28, 2.8], [78, 12, 3.4], [92, 30, 3], [14, 48, 2.8], [88, 54, 3]]);
+    },
+    cold(c) {
+      skyBox(c, '#26466f', '#a9c6e2'); ground(c, '#dfe9f2', 78); ger(c, 76, 92, 26);
+      for (let i = 0; i < 6; i++) {
+        c.save(); c.translate(44, 40); c.rotate((i / 6) * TAU);
+        line(c, [[0, 0], [0, -29]], '#ffffff', 4, false); line(c, [[-8, -26], [0, -17], [8, -26]], '#ffffff', 3.4, false); line(c, [[-5, -13], [0, -8], [5, -13]], '#ffffff', 3, false); c.restore();
+      }
+    },
+    black(c) {
+      skyBox(c, '#8b97a4', '#d9d4c8'); ground(c, '#7d6a55', 56);
+      crack(c, [[[4, 66], [20, 72], [16, 86]], [[80, 62], [92, 70], [104, 66]]], '#4a3b2e', 2);
+      shape(c, [[14, 84], [30, 72], [62, 70], [88, 80], [76, 94], [34, 96]], '#a9cfe4', INK, 2); crack(c, [[[36, 76], [48, 84], [44, 94]], [[48, 84], [66, 80], [74, 88]]], '#ffffff', 2);
+      animal(c, 'cow', 44, 66, 30, { graze: true });
+    },
+    mild(c) {
+      skyBox(c, '#7fb6dc', '#f3efe0'); blob(c, 26, 24, 10, 10, '#f7c74a', '#c9761a', 1.2); ground(c, '#dccb86', 62); ger(c, 64, 84, 40, { smoke: { lean: 0, phase: 0.4 } });
+      shape(c, [[-6, 94], [20, 86], [44, 92], [70, 88], [106, 94], [106, 110], [-6, 110]], '#ffffff'); animal(c, 'sheep', 24, 86, 22, { graze: true });
+    },
+    storm(c) {
+      skyBox(c, '#b9743c', '#ecc48a'); ground(c, '#b98a4e', 82); ger(c, 30, 92, 32);
+      for (const [y, w] of [[22, 7], [40, 9], [58, 7]]) { line(c, [[-4, y + 3], [26, y - 4], [58, y + 3], [82, y - 5], [86, y - 14], [76, y - 15]], INK, w + 3); line(c, [[-4, y + 3], [26, y - 4], [58, y + 3], [82, y - 5], [86, y - 14], [76, y - 15]], '#fff1d6', w); }
+    },
+    calm(c) {
+      skyBox(c, '#7ac0e4', '#eef6e4'); ground(c, '#a7cc68', 68); ger(c, 40, 88, 40, { smoke: { lean: 0, phase: 0.2 } }); animal(c, 'sheep', 78, 88, 22, { graze: true });
+      for (const [x, y] of [[12, 94], [62, 96], [90, 97]]) flower(c, x, y, 2.6, '#ffffff');
+    },
+  };
+  /** Grandfather, alive: t is the time in seconds. mood: calm, talk, happy, sad, think. */
+  function grandpa(c, { mood = 'calm', t = 0 } = {}) {
+    const happy = mood === 'happy', sad = mood === 'sad', think = mood === 'think';
+    const skin = '#d99f72', blue = '#1c5f9e';
+    c.save();
+    c.translate(0, happy ? -Math.abs(Math.sin(t * 5)) * 4 : Math.sin(t * 1.8) * 0.7);
+    if (happy) for (const k of [-1, 1]) {
+      const wave = Math.sin(t * 9) * 3;
+      line(c, [[50 + k * 26, 86], [50 + k * 41, 70], [50 + k * (40 + wave * 0.4), 50 + wave]], INK, 15); line(c, [[50 + k * 26, 86], [50 + k * 41, 70], [50 + k * (40 + wave * 0.4), 50 + wave]], blue, 11.500);
+      blob(c, 50 + k * (40 + wave * 0.4), 44 + wave, 5.5, 6, skin, INK, 1.6);
+    }
+    shape(c, [[8, 114], [13, 88], [30, 75], [50, 72], [70, 75], [87, 88], [92, 114]], blue, INK, 2);
+    shape(c, [[38, 73], [62, 73], [52, 90]], '#f2b632', INK, 1.4, false);
+    line(c, [[10, 103], [50, 107], [90, 103]], '#f2b632', 7);
+    c.translate(50, 66); c.rotate(think ? 0.09 + Math.sin(t * 1.4) * 0.02 : sad ? -0.07 : Math.sin(t * (mood === 'talk' ? 3 : 1.1)) * 0.03); c.translate(-50, -66);
+    blob(c, 26, 47, 4.5, 6, skin, INK, 1.6); blob(c, 74, 47, 4.5, 6, skin, INK, 1.6);
+    shape(c, [[27, 34], [27, 52], [36, 68], [50, 74], [64, 68], [73, 52], [73, 34]], skin, INK, 2);
+    blob(c, 35, 53, 5, 3.6, 'rgba(210,64,29,.28)'); blob(c, 65, 53, 5, 3.6, 'rgba(210,64,29,.28)');
+    shape(c, [[33, 60], [42, 55], [50, 58], [58, 55], [67, 60], [63, 74], [50, 88], [37, 74]], '#ffffff', INK, 1.6);
+    const open = mood === 'talk' ? 1 + Math.abs(Math.sin(t * 10)) * 3 : happy ? 4 : 0;
+    if (open) blob(c, 50, 65.500, 5.5, open, '#8a2d14'); else line(c, sad ? [[44, 67], [50, 64], [56, 67]] : [[44, 64], [50, 67], [56, 64]], '#a8492f', 2.4);
+    blob(c, 50, 53, 4, 3.4, '#c98a5c');
+    const blink = !happy && t % 3.4 < 0.13;
+    for (const k of [-1, 1]) {
+      const x = 50 + k * 11.500;
+      if (happy) line(c, [[x - 4.5, 47], [x, 43], [x + 4.5, 47]], INK, 2.6);
+      else if (blink) line(c, [[x - 4, 46], [x + 4, 46]], INK, 2.4);
+      else { blob(c, x, 45.500, 2.8, 3.4, INK); blob(c, x - 0.8 + (think ? 0.8 : 0), 44 - (think ? 0.4 : 0), 1, 1.1, '#ffffff'); }
+      line(c, [[x - k * 5.500, 38.500 + (sad ? -3 : 0) - (happy || think ? 2 : 0)], [x, 36.500 - (happy || think ? 2 : 0)], [x + k * 5.500, 38.500 + (sad ? 1.5 : 0) - (happy ? 2 : 0)]], '#ffffff', 3.6);
+    }
+    shape(c, [[21, 35], [25, 24], [36, 14], [50, 11], [64, 14], [75, 24], [79, 35], [64, 30], [50, 29], [36, 30]], INK, INK, 2);
+    shape(c, [[28, 24], [36, 9], [50, 3], [64, 9], [72, 24], [60, 21], [50, 20.500], [40, 21]], '#d2401d', INK, 2); blob(c, 50, 3, 4, 4, '#f2b632', INK, 1.4);
+    c.restore();
+  }
+
+  /** A wolf, or with a black coat the family's bankhar dog. */
+  function hound(c, x, y, size, { flip = false, step = 0, dog = false } = {}) {
+    const [coat, pale] = dog ? ['#2b2522', '#b9733f'] : ['#5d6975', '#c9d2da'];
+    at(c, x, y, size, flip, () => {
+      blob(c, 0, 0.01, 0.6, 0.09, 'rgba(10,20,30,.3)');
+      line(c, dog ? [[-0.5, -0.6], [-0.74, -0.86], [-0.58, -1.0]] : [[-0.5, -0.58], [-0.82, -0.42], [-0.9, -0.2]], coat, dog ? 0.16 : 0.17);
+      legs(c, [-0.4, -0.28, 0.24, 0.38], -0.34, mix(coat, '#0e161d', 0.3), 0.1, step);
+      shape(c, [[-0.56, -0.6], [-0.2, -0.7], [0.2, -0.72], [0.5, -0.78], [0.5, -0.42], [0.1, -0.3], [-0.5, -0.34]], coat, INK, 0.045);
+      shape(c, [[0.4, -0.86], [0.46, -1.1], [0.56, -0.96], [0.68, -0.96], [0.76, -1.1], [0.82, -0.84], [1.08, -0.68], [1.02, -0.56], [0.76, -0.54], [0.46, -0.52]], coat, INK, 0.04, false);
+      shape(c, [[0.78, -0.72], [1.06, -0.67], [1.0, -0.57], [0.76, -0.56]], pale);
+      blob(c, 1.05, -0.67, 0.045, 0.04, INK); blob(c, 0.74, -0.78, 0.045, 0.045, dog ? '#ffffff' : '#f5cd3c');
+      if (dog) blob(c, 0.72, -0.88, 0.05, 0.035, pale);
+    });
+  }
+
   /** Make a square canvas sharp on this screen and give it a 100 × 100 drawing space. */
   function board(canvas) {
     const size = canvas.clientWidth || 72;
@@ -365,8 +540,10 @@
     return c;
   }
   const sign = (canvas, id) => SIGN[id](board(canvas));
+  const trouble = (canvas, id) => TROUBLE[id](board(canvas));
+  const weather = (canvas, id) => WEATHER[id](board(canvas));
   const PORTRAIT = { sheep: [43, 82], goat: [42, 80], cow: [41, 47], horse: [41, 44], camel: [37, 37] }; // where it stands and how large
   const portrait = (canvas, kind) => animal(board(canvas), kind, PORTRAIT[kind][0], 90, PORTRAIT[kind][1]);
 
-  root.Art = { TAU, INK, LUSH, BARE, SKY, RANGE, COATS, SIGN, mix, alpha, seeded, curve, blob, line, shape, animal, rider, packCamel, ger, puffs, larch, tuft, plume, rock, cloud, flower, sign, portrait };
+  root.Art = { person, TAU, INK, LUSH, BARE, SKY, RANGE, COATS, SIGN, mix, alpha, seeded, curve, blob, line, shape, animal, rider, packCamel, ger, puffs, larch, tuft, plume, rock, cloud, flower, board, grandpa, hound, weather, sign, trouble, portrait };
 })(typeof self !== 'undefined' ? self : this);
