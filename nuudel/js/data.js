@@ -280,6 +280,7 @@
       left: 'Үлдээсэн нутаг', landScore: 'Нутгийн оноо', herdScore: 'Малын оноо', again: 'Дахин тоглох', copy: 'Дүнгээ хуулах', copied: 'Хуулсан', copyFail: 'Хуулж чадсангүй',
       share: '«Нүүдэл» тоглоомд гурван жил маллаад {s} оноо авлаа. Нутаг {a}/100, мал {b}/100. {t}.',
       book: 'Тэмдэглэлийн дэвтэр', bookSigns: 'Байгалийн шинж', bookFacts: 'Малчны ухаан', unknown: 'Мэдэхгүй байгаа', bookNote: 'Эдгээр нь ард түмний ажигласан шинж. Заримыг нь шинжлэх ухаан батлаагүй. Тоглоомын тоог амарчилсан.', sources: 'Эх сурвалж', counted: 'Хэдэн хүн тоглосон, тоглолт нь яаж дууссаныг нэргүй тоолдог. Хэн гэдгийг чинь хадгалдаггүй.', close: 'Хаах',
+      feedback: { name: 'Сэтгэгдэл бичих', ask: 'Тоглоом ямар санагдав? Юуг нь засвал, юу нэмбэл зүгээр вэ?', note: 'Нэрээ бичих шаардлагагүй. Бичсэнийг чинь зөвхөн тоглоомыг хийсэн хүмүүс уншина.', send: 'Илгээх', sending: 'Илгээж байна', empty: 'Эхлээд сэтгэгдлээ бичээрэй.', thanks: 'Баярлалаа! Сэтгэгдлийг чинь хүлээж авлаа.', fail: 'Илгээж чадсангүй. Бичсэн зүйл чинь хэвээрээ байгаа, жаахан хүлээгээд дахин илгээгээрэй.' },
       soundOn: 'Дуу асаах', soundOff: 'Дуу хаах', map: 'Нүүх газрууд', placeAria: '{name}. Өвс {g} хувь, хөрс {s} хувь.',
     },
     en: {
@@ -391,6 +392,7 @@
       left: 'Land you hand on', landScore: 'Land score', herdScore: 'Herd score', again: 'Move again', copy: 'Copy my result', copied: 'Copied', copyFail: 'Could not copy',
       share: 'I herded for three years in the game Nuudel and scored {s}. Land {a}/100, herd {b}/100. {t}.',
       book: 'Notebook', bookSigns: 'Signs in nature', bookFacts: 'Herders’ knowledge', unknown: 'Not learned yet', bookNote: 'The signs are folk observations, and science has not confirmed them all. The numbers in the game are simplified.', sources: 'Sources', counted: 'This site counts how many people play and how their games end. It keeps nothing about who you are.', close: 'Close',
+      feedback: { name: 'Send feedback', ask: 'What did you think of the game? What should we fix or add?', note: 'You don’t need to give your name. Only the makers of the game will read this.', send: 'Send', sending: 'Sending', empty: 'Write your message first.', thanks: 'Thank you! We got your message.', fail: 'It could not be sent. Your message is still here, so wait a little and try again.' },
       soundOn: 'Turn sound on', soundOff: 'Turn sound off', map: 'Places to move to', placeAria: '{name}. Grass {g} percent, soil {s} percent.',
     },
   };

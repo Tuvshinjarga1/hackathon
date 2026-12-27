@@ -43,6 +43,7 @@
   <symbol id="i-bad" viewBox="0 0 24 24"><path d="M12 4 21 19.500H3zM12 10v4.500M12 17v.1"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-look" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 13.500h16M9 16.500h6"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M4 4.500h16v11.500h-8.500L7 20v-4H4zM8 8.500h8M8 12h5"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M10.500 6l-6 6 6 6"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M4 12h15M13.500 6l6 6-6 6"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8.500 8.500h11v11h-11zM15.500 8.500v-4h-11v11h4"/></symbol>
@@ -58,6 +59,7 @@
       <button type="button" class="tool" id="look"><svg><use href="#i-look"/></svg></button>
       <button type="button" class="tool" id="sound"><svg><use id="sound-icon" href="#i-sound"/></svg></button>
       <button type="button" class="tool words" id="lang"></button>
+      <button type="button" class="tool" id="open-feedback"><svg><use href="#i-note"/></svg></button>
     </div>
   </header>
 
@@ -116,6 +118,21 @@
 <dialog class="pop" id="pop" aria-labelledby="pop-title">
   <div class="pop-body" id="pop-body"></div>
   <div class="pop-foot" id="pop-foot"></div>
+</dialog>
+
+<!-- A message from the player to the makers of the game -->
+<dialog class="pop feedback" id="feedback" aria-labelledby="feedback-title">
+  <div class="pop-body">
+    <h2 id="feedback-title" tabindex="-1"></h2>
+    <label for="feedback-text" id="feedback-ask"></label>
+    <textarea id="feedback-text" rows="5" maxlength="1000" aria-describedby="feedback-note feedback-said"></textarea>
+    <p class="note" id="feedback-note"></p>
+    <p class="feedback-said" id="feedback-said" role="status"></p>
+  </div>
+  <div class="pop-foot">
+    <button type="button" class="door" id="send-feedback"></button>
+    <button type="button" class="ghost" id="close-feedback"></button>
+  </div>
 </dialog>
 
 <!-- The season's work and the reading of signs, done by hand: js/play.js -->

@@ -1,4 +1,4 @@
-// The counter, from the button in the game to the page with the numbers. Run with: node --test
+// The counter and the feedback box, from the game to the pages that show them. Run with: node --test
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
@@ -15,11 +15,11 @@ function makeEnv({ open = true } = {}) {
   const statement = (sql, values = []) => ({
     bind: (...v) => statement(sql, v),
     all: async () => ({ results: db.prepare(sql).all(...values).map((row) => ({ ...row })) }),
-    run: () => db.prepare(sql).run(...values),
+    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...values).changes) } }),
   });
   const env = {
     keys: [],
-    DB: { prepare: (sql) => statement(sql), batch: async (list) => list.map((s) => s.run()) },
+    DB: { prepare: (sql) => statement(sql), batch: (list) => Promise.all(list.map((s) => s.run())) },
     LIMIT: { limit: async ({ key }) => { env.keys.push(key); return { success: open }; } },
     rows: () => db.prepare('SELECT day, event, n FROM counts ORDER BY day, event').all().map((row) => ({ ...row })),
   };
@@ -77,6 +77,53 @@ test('the page shows the totals, and an unknown address leads back to the game',
   [status, text] = await page('/wp-admin');
   assert.equal(status, 404);
   assert.match(text, /href="\/"/);
+});
+
+const message = { text: 'Их гоё тоглоом', lang: 'mn', look: 1, screen: 'camp', turn: 5 };
+const write = (body, headers = {}) => new Request(`${HOST}/feedback`, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify({ ...message, ...body }), headers: { origin: HOST, 'cf-connecting-ip': '203.0.113.7', ...headers } });
+
+test('only someone with the key can read what players wrote', async () => {
+  const { handle } = await server;
+  const env = Object.assign(makeEnv(), { FEEDBACK_KEY: 'a-long-key' });
+  const read = async (query, e = env) => { const r = await handle(new Request(`${HOST}/feedback${query}`), e, noon); return [r.status, await r.text()]; };
+  assert.match((await read('?key=a-long-key'))[1], /ирээгүй/);
+  assert.equal((await handle(write({}), env, noon)).status, 204);
+  assert.equal((await handle(write({ text: ' <script>alert("x")</script>&\n99 ', lang: 'en', look: 2, screen: 'title', turn: null }), env, noon)).status, 204);
+  const [status, page] = await read('?key=a-long-key');
+  assert.equal(status, 200);
+  assert.match(page, /сэтгэгдэл: 2</);
+  assert.match(page, /Их гоё тоглоом<\/p><small>2026-12-27 12:00, 2-р жилийн намар, 1-р загвар</);
+  assert.match(page, /нүүр хуудас, 2-р загвар, англиар/);
+  assert.doesNotMatch(page, /<script/);
+  assert.ok(page.indexOf('alert') < page.indexOf('Их гоё')); // the newest first
+  for (const query of ['', '?key=', '?key=wrong', '?key=a-long-keyy']) {
+    const [code, text] = await read(query);
+    assert.equal(code, 404, query);
+    assert.doesNotMatch(text, /Их гоё/);
+  }
+  assert.equal((await read('?key=undefined', makeEnv()))[0], 404); // no key set yet: shut
+  assert.equal((await read('', makeEnv()))[0], 404);
+});
+
+test('feedback the game would not send is not stored, and a flood stops', async () => {
+  const { handle } = await server;
+  const { LONGEST, MOST_A_DAY } = await import('../server/feedback.mjs');
+  const env = Object.assign(makeEnv(), { FEEDBACK_KEY: 'k' });
+  const status = async (request, e = env, time = noon) => (await handle(request, e, time)).status;
+  for (const bad of ['', 'hello', 'null', '[]', { text: '  ' }, { text: 5 }, { text: 'x'.repeat(LONGEST + 1) }, { lang: 'fr' }, { look: 3 }, { screen: 'x' }, { turn: 12 }, { turn: 1.5 }, { turn: '1' }]) assert.equal(await status(write(bad)), 400, JSON.stringify(bad).slice(0, 40));
+  assert.equal(await status(write({}, { origin: 'https://elsewhere.test' })), 403);
+  assert.equal(await status(write({}, { 'content-length': '9000' })), 413);
+  assert.equal(await status(write({}), makeEnv({ open: false })), 429);
+  assert.match(await (await handle(new Request(`${HOST}/feedback?key=k`), env, noon)).text(), /ирээгүй/);
+  assert.equal(await status(write({ text: 'ү'.repeat(LONGEST) })), 204);
+  for (let i = 1; i < MOST_A_DAY; i++) assert.equal(await status(write({})), 204);
+  assert.equal(await status(write({})), 429);
+  assert.equal(await status(write({}), env, noon + 24 * 3600e3), 204); // open again the next day
+});
+
+test('the box in the page holds as much as the server takes', async () => {
+  const { LONGEST } = await import('../server/feedback.mjs');
+  assert.match(readFileSync(join(__dirname, '../index.html'), 'utf8'), new RegExp(`id="feedback-text"[^>]*maxlength="${LONGEST}"`));
 });
 
 test('the chart covers every day, even those without players, and at most thirty', async () => {

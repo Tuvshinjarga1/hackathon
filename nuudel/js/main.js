@@ -81,6 +81,8 @@
     $('lang').textContent = t('lang') === 'English' ? 'EN' : 'МН';
     $('lang').setAttribute('aria-label', t('lang'));
     $('close-book').setAttribute('aria-label', t('close'));
+    $('open-feedback').setAttribute('aria-label', t('feedback.name'));
+    $('open-feedback').title = t('feedback.name');
     $('play-out').setAttribute('aria-label', t('play.out'));
     drawSoundButton();
   }
@@ -551,7 +553,7 @@
     const g = state.game;
     if (state.screen !== 'choose' || Engine.seasonOf(g) === 'winter' || g.guess?.turn === g.turn) return;
     await wait(calm.matches ? 0 : 650); // the new season first
-    if (state.game !== g || state.screen !== 'choose' || Play.busy || $('book').open || $('pop').open) return;
+    if (state.game !== g || state.screen !== 'choose' || Play.busy || $('book').open || $('pop').open || $('feedback').open) return;
     await readSign(g);
     if (state.game !== g || state.screen !== 'choose') return;
     render();
@@ -896,10 +898,43 @@
       <h3>${t('bookFacts')} ${count(FACTS)}</h3>${learnt.length ? `<ul class="facts">${learnt.map((f) => `<li><b>${words(f)[0]}</b><p>${words(f)[1]}</p>${source(f.src)}</li>`).join('')}</ul>` : `<p class="note">${t('unknown')}</p>`}
       <h3>${t('sources')}</h3><ul class="sources">${Object.keys(SOURCES).map((s) => `<li>${source(s)}</li>`).join('')}</ul>
       ${counter ? `<p class="note">${t('counted')}</p>` : ''}
-      ${state.screen === 'title' ? '' : `<button type="button" class="ghost" data-look>${icon('look')}${t('look')}</button><button type="button" class="ghost" id="home">${t('home')}</button>`}`;
+      ${state.screen === 'title' ? '' : `<button type="button" class="ghost" data-look>${icon('look')}${t('look')}</button><button type="button" class="ghost" data-feedback>${icon('note')}${t('feedback.name')}</button><button type="button" class="ghost" id="home">${t('home')}</button>`}`;
     $('book').showModal();
     $('book-body').scrollTop = 0;
     drawPictures($('book-body'));
+  }
+
+  // ---------- a message to the makers ----------
+  let sending = false;
+  const say = (key, tone = '') => { $('feedback-said').textContent = key ? t(`feedback.${key}`) : ''; $('feedback-said').className = `feedback-said ${tone}`; };
+  function openFeedback() {
+    $('book').close();
+    $('feedback-title').textContent = t('feedback.name');
+    $('feedback-ask').textContent = t('feedback.ask');
+    $('feedback-note').textContent = t('feedback.note');
+    $('send-feedback').textContent = t(sending ? 'feedback.sending' : 'feedback.send');
+    $('close-feedback').textContent = t('close');
+    if (!sending) say('');
+    $('feedback').showModal();
+    $('feedback-text').focus();
+  }
+  /** What was written stays in the box until the server has it. */
+  async function sendFeedback() {
+    if (sending) return;
+    const text = $('feedback-text').value.trim();
+    if (!text) { say('empty', 'bad'); $('feedback-text').focus(); return; }
+    sending = true;
+    say('');
+    $('feedback-text').readOnly = true;
+    $('send-feedback').textContent = t('feedback.sending');
+    const g = state.screen === 'title' ? null : state.game;
+    const message = { text, lang: state.lang, look: Number(document.documentElement.dataset.look), screen: state.screen, turn: g ? Math.min(g.turn, TURNS - 1) : null };
+    const done = await fetch('/feedback', { method: 'POST', body: JSON.stringify(message), signal: AbortSignal.timeout?.(15000) }).then((r) => r.ok, () => false);
+    sending = false;
+    $('feedback-text').readOnly = false;
+    if (done) $('feedback-text').value = '';
+    $('send-feedback').textContent = t('feedback.send');
+    say(done ? 'thanks' : 'fail', done ? 'good' : 'bad');
   }
 
   // ---------- the two looks ----------
@@ -936,18 +971,21 @@
     const b = e.target.closest('button');
     if (!b) {
       if (e.target === $('book')) $('book').close(); // a tap beside the notebook
+      if (e.target === $('feedback')) $('feedback').close();
       if (state.picked && state.screen === 'choose' && e.target.closest('.omen')) pick(state.picked);
       return;
     }
-    const act = { stats: () => toggleHelp(), start, resume, go, next, yard, film: () => { Sound.wake(); story(false); }, look: changeLook, home: goHome, 'open-book': openBook, 'close-book': () => $('book').close(), copy: () => copy(b) }[b.id];
+    const act = { stats: () => toggleHelp(), start, resume, go, next, yard, film: () => { Sound.wake(); story(false); }, look: changeLook, home: goHome, 'open-book': openBook, 'close-book': () => $('book').close(), copy: () => copy(b), 'open-feedback': openFeedback, 'send-feedback': sendFeedback, 'close-feedback': () => $('feedback').close() }[b.id];
     if (act) return void act();
     if (b.dataset.way) return answer(b.dataset.way);
     if (b.dataset.pop) return b.dataset.pop === 'next' ? next() : $('pop').close();
     if (b.dataset.call !== undefined) return call();
     if (b.dataset.gloss) return explain(b);
     if (b.dataset.look !== undefined) return changeLook();
+    if (b.dataset.feedback !== undefined) return openFeedback();
     if (b.dataset.book !== undefined) return openBook();
   });
+  $('feedback-text').addEventListener('input', () => say(''));
   $('sound').addEventListener('click', () => { Sound.set(!Sound.on); store.write('sound', Sound.on); drawSoundButton(); });
   $('lang').addEventListener('click', () => { state.lang = state.lang === 'mn' ? 'en' : 'mn'; store.write('lang', state.lang); render(true); });
   $('slips').addEventListener('keydown', (e) => {
@@ -965,7 +1003,7 @@
     if (state.game?.trouble) askTrouble(); else if (state.screen === 'moving') next();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !state.picked || $('book').open) return;
+    if (e.key !== 'Escape' || !state.picked || $('book').open || $('feedback').open) return;
     if (!Play.busy) pick(state.picked);
   });
 
