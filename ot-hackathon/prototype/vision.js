@@ -6,6 +6,7 @@
 //   3. even out the light, then measure how much each pixel looks like a dark line
 //   4. new = a dark line after, with no dark line near the same spot before
 //   5. keep long thin shapes, measure length and width
+//   6. measure every old crack in both photos: is it wider now?
 //
 // Images are { w, h, d } with d a Float32Array of brightness 0..1.
 globalThis.makeVision = () => {
@@ -519,7 +520,7 @@ globalThis.makeVision = () => {
 
   // ---------- comparison ----------
 
-  const DEFAULTS = { high: 0.3, low: 0.17, old: 1.3, near: 4, shortest: 60, thickest: 14 };
+  const DEFAULTS = { high: 0.3, low: 0.17, old: 1.3, near: 4, shortest: 60, thickest: 14, wider: 0.8, stretch: 115, clear: 0.4 };
 
   /** Everything slow: alignment and the line maps of both photos. */
   function study(before, after) {
@@ -553,10 +554,101 @@ globalThis.makeVision = () => {
       .sort((p, q) => q.length - p.length);
   }
 
-  /** study + newCracks in one call. */
-  function compare(before, after, options) {
+  /**
+   * Width at points along a path, in two photos that lie on top of each other. Each photo
+   * is measured where its own line is darkest, up to 3 pixels from the path.
+   * Returns [[width before, width after], ...] in pixels.
+   */
+  function widthPairs(before, after, path) {
+    const reach = 13;
+    const pairs = [];
+    for (let i = 6; i < path.length - 6; i += 2) {
+      const [x, y] = path[i];
+      const dx = path[i + 6][0] - path[i - 6][0];
+      const dy = path[i + 6][1] - path[i - 6][1];
+      const n = Math.hypot(dx, dy) || 1;
+      pairs.push([before, after].map((img) => {
+        const p = [];
+        for (let t = -reach; t <= reach; t++) p.push(sample(img, x - (dy / n) * t, y + (dx / n) * t));
+        let mid = reach;
+        for (let k = reach - 3; k <= reach + 3; k++) if (p[k - 1] + p[k] + p[k + 1] < p[mid - 1] + p[mid] + p[mid + 1]) mid = k;
+        const sides = [...p.slice(mid - 10, mid - 5), ...p.slice(mid + 6, mid + 11)].sort((a, b) => a - b);
+        const wall = (sides[4] + sides[5]) / 2;
+        let missing = 0;
+        for (let k = mid - 5; k <= mid + 5; k++) missing += Math.max(0, wall - p[k]) / wall;
+        return missing / 0.8;
+      }));
+    }
+    return pairs;
+  }
+  const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1] ?? 0;
+
+  /** Every line of the later photo that was already there. Crossing cracks come out one by one. */
+  function oldLines(study, o) {
+    const { after, inside, now, then } = study;
+    const { w, h } = after;
+    const near = widest(then, w, h, o.near);
+    const left = now.map((v, i) => (inside[i] && near[i] > o.low ? v : 0));
+    const found = [];
+    for (let round = 0; round < 5; round++) {
+      const next = trace(left, w, h, { ...o, thickest: 60 });
+      if (!next.length) break;
+      found.push(...next);
+      const r = 7;
+      for (const { path } of next) {
+        for (const [x, y] of path) {
+          for (let v = Math.max(0, y - r); v <= Math.min(h - 1, y + r); v++) left.fill(0, v * w + Math.max(0, x - r), v * w + Math.min(w, x + r + 1));
+        }
+      }
+    }
+    return found;
+  }
+
+  /**
+   * Stretches of old lines that are clearly wider now. Same shape as newCracks, plus `from`,
+   * the width before, and `was`, how clear the line was before. A stretch must be long,
+   * because the shadow at the edge of a bolt plate also changes when the lamp moves.
+   */
+  function openings(study, options = {}) {
+    const o = { ...DEFAULTS, ...options };
+    const mm = o.mmPerPixel || 1;
+    const found = [];
+    const { w, h } = study.after;
+    const near = widest(study.then, w, h, o.near);
+    for (const { path } of oldLines(study, o)) {
+      const pairs = widthPairs(study.aligned, study.after, path);
+      const more = pairs.map((_, i) => middle(pairs.slice(Math.max(0, i - 7), i + 8).map(([a, b]) => b - a)));
+      for (let i = 0; i < more.length; i++) {
+        if (more[i] < o.wider) continue;
+        let end = i;
+        while (end + 1 < more.length && more[end + 1] >= o.wider) end++;
+        const part = path.slice(i * 2 + 6, end * 2 + 7);
+        const length = part.reduce((sum, [x, y], k) => (k ? sum + Math.hypot(x - part[k - 1][0], y - part[k - 1][1]) : 0), 0);
+        const these = pairs.slice(i, end + 1);
+        const from = middle(these.map((p) => p[0]));
+        if (length >= o.stretch) {
+          found.push({
+            path: part, length: length * mm, from: from * mm, width: (from + middle(these.map(([a, b]) => b - a))) * mm,
+            was: middle(part.map(([x, y]) => near[y * w + x])),
+          });
+        }
+        i = end;
+      }
+    }
+    return found.sort((p, q) => q.width - q.from - (p.width - p.from));
+  }
+
+  /**
+   * Everything in one call: `cracks` are new, `widened` are old and wider. Where only a faint
+   * shadow was there before, an opening is a piece of a new crack.
+   */
+  function compare(before, after, options = {}) {
     const found = study(before, after);
-    return { ...found, cracks: found.ok ? newCracks(found, options) : [] };
+    if (!found.ok) return { ...found, cracks: [], widened: [] };
+    const { clear } = { ...DEFAULTS, ...options };
+    const open = openings(found, options);
+    const cracks = [...newCracks(found, options), ...open.filter((c) => c.was < clear).map(({ path, length, width }) => ({ path, length, width }))];
+    return { ...found, cracks: cracks.sort((p, q) => q.length - p.length), widened: open.filter((c) => c.was >= clear) };
   }
 
   function shrinkMask(mask, w, h, r) {
@@ -669,6 +761,6 @@ globalThis.makeVision = () => {
     return widths.length ? widths[widths.length >> 1] : 1;
   }
 
-  return { image, fromRGBA, resize, blur, normalise, align, lines, study, newCracks, compare, random, DEFAULTS };
+  return { image, fromRGBA, resize, blur, normalise, align, lines, study, newCracks, openings, compare, random, DEFAULTS };
 };
 globalThis.Vision = globalThis.makeVision();

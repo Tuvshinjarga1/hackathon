@@ -22,12 +22,12 @@
     <section class="drift" aria-labelledby="drift-title">
       <div class="bar">
         <div>
-          <h2 id="drift-title" data-t="driftTitle"></h2>
-          <p class="note" data-t="drill"></p>
+          <h2 id="drift-title"></h2>
+          <p class="note" id="drift-note"></p>
         </div>
         <div class="actions">
           <button type="button" class="main" id="go" data-t="go" disabled></button>
-          <button type="button" class="plain" id="other" data-t="other"></button>
+          <button type="button" class="plain" id="other"></button>
         </div>
       </div>
       <div class="plan" id="plan" aria-hidden="true"></div>
@@ -68,12 +68,26 @@
         </div>
       </div>
       <form id="own">
-        <label class="file"><span data-t="ownBefore"></span><canvas width="4" height="3"></canvas><b data-t="choose"></b><input type="file" accept="image/*" name="before"></label>
-        <label class="file"><span data-t="ownAfter"></span><canvas width="4" height="3"></canvas><b data-t="choose"></b><input type="file" accept="image/*" name="after"></label>
+        <label class="file"><span data-t="ownBefore"></span><canvas width="4" height="3"></canvas><b id="count-before"></b><input type="file" accept="image/*" name="before" multiple></label>
+        <label class="file"><span data-t="ownAfter"></span><canvas width="4" height="3"></canvas><b id="count-after"></b><input type="file" accept="image/*" name="after" multiple></label>
         <label class="metres"><span data-t="ownWidth"></span><input type="number" name="metres" min="0.2" max="20" step="0.1" value="3" required></label>
         <button type="submit" class="main" data-t="ownGo"></button>
         <p class="error" id="own-error" role="alert"></p>
       </form>
+    </section>
+
+    <section class="worth" aria-labelledby="worth-title">
+      <div class="worth-words">
+        <h2 id="worth-title" data-t="worthTitle"></h2>
+        <p data-t="worthText"></p>
+        <p class="note" data-t="worthSource"></p>
+      </div>
+      <form id="worth">
+        <label><span data-t="worthWalls"></span><output></output><input type="range" name="walls" min="5" max="60" step="5" value="20"></label>
+        <label><span data-t="worthSkip"></span><output></output><input type="range" name="skip" min="10" max="90" step="5" value="50"></label>
+        <label><span data-t="worthPart"></span><output></output><input type="range" name="part" min="1" max="50" step="1" value="10"></label>
+      </form>
+      <div class="worth-answer" id="worth-answer" aria-live="polite"></div>
     </section>
 
     <section class="proof" aria-labelledby="proof-title">

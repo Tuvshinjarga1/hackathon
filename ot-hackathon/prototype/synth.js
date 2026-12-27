@@ -53,6 +53,9 @@ globalThis.makeSynth = () => {
     return paths;
   }
 
+  /** The same crack, `more` pixels wider. Its thin ends open less. */
+  const widen = (paths, more) => paths.map((path) => path.map(([x, y, width]) => [x, y, width + more * Math.min(1, width / 1.5)]));
+
   /** Share of light each pixel loses to the cracks, 0..1. */
   function paint(cracks, w, h, depth) {
     const dark = new Float32Array(w * h);
@@ -131,10 +134,10 @@ globalThis.makeSynth = () => {
 
   /**
    * One photo of the wall. `move` is how far the camera is from the first photo: 0 = the
-   * same spot. The lamp is on the camera, so it moves too.
+   * same spot. The lamp is on the camera, so it moves too. `old` can redraw the old cracks wider.
    */
-  function photo(scene, { fresh = [], move = 0, seed = 1, stains = 0, noise = 0.012, soft = 0.6, depth = 0.72 } = {}) {
-    const { w, h, W, H, height, tone, steel, old } = scene;
+  function photo(scene, { fresh = [], move = 0, seed = 1, stains = 0, noise = 0.012, soft = 0.6, depth = 0.72, old = scene.old } = {}) {
+    const { w, h, W, H, height, tone, steel } = scene;
     const rnd = random(seed);
     const swing = (a) => (rnd() * 2 - 1) * a * move;
     const lit = new Float32Array(W * H);
@@ -230,6 +233,6 @@ globalThis.makeSynth = () => {
     };
   }
 
-  return { wall, photo, crack, check };
+  return { wall, photo, crack, widen, check };
 };
 globalThis.Synth = globalThis.makeSynth();
