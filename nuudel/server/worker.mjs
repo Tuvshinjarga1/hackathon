@@ -1,6 +1,7 @@
-// The game's counter and its feedback box, on Cloudflare Workers with a D1 database. The game itself is plain files,
+// The game's counter, its feedback box and the board of the best herders, on Cloudflare Workers with a D1 database. The game itself is plain files,
 // which Cloudflare serves before this code is asked.
 import { statsPage } from './stats.mjs';
+import { keep, readEntry, scoreOf, show } from './board.mjs';
 import { MOST_A_DAY, feedbackPage, readMessage, sameKey } from './feedback.mjs';
 
 export const TITLES = ['master', 'middle', 'tiredLand', 'tiredHerd', 'tiredBoth', 'lost'];
@@ -50,9 +51,21 @@ async function takeFeedback(request, env, url, now) {
   return empty(meta.changes ? 204 : 429);
 }
 
+async function board(request, env, url, now) {
+  const refused = await refuse(request, env, url, 16000);
+  if (refused) return refused;
+  const entry = readEntry(await request.text());
+  if (!entry) return empty(400);
+  const score = entry.game && scoreOf(entry.game);
+  if (entry.game && score === null) return empty(422);
+  if (entry.id) await keep(env.DB, entry, score, now);
+  return Response.json(await show(env.DB, entry.id), { headers: { ...HEADERS, 'cache-control': 'no-store' } });
+}
+
 export async function handle(request, env, now = Date.now()) {
   const url = new URL(request.url);
   if (url.pathname === '/count') return count(request, env, url, now);
+  if (url.pathname === '/board') return board(request, env, url, now);
   if (url.pathname === '/feedback' && request.method === 'POST') return takeFeedback(request, env, url, now);
   if (!['GET', 'HEAD'].includes(request.method)) return empty(405, { allow: 'GET, HEAD' });
   if (url.pathname === '/stats') {

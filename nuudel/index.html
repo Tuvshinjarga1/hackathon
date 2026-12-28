@@ -44,6 +44,7 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-look" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 13.500h16M9 16.500h6"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M4 4.500h16v11.500h-8.500L7 20v-4H4zM8 8.500h8M8 12h5"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7.500 4h9v5.500a4.500 4.500 0 0 1-9 0zM7.500 5.500H4c0 3 1.300 4.800 3.900 5.200M16.500 5.500H20c0 3-1.300 4.800-3.900 5.200M12 14v3M8 20.500v-1.500a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1.500z"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M10.500 6l-6 6 6 6"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M4 12h15M13.500 6l6 6-6 6"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8.500 8.500h11v11h-11zM15.500 8.500v-4h-11v11h4"/></symbol>
@@ -59,6 +60,7 @@
       <button type="button" class="tool" id="look"><svg><use href="#i-look"/></svg></button>
       <button type="button" class="tool" id="sound"><svg><use id="sound-icon" href="#i-sound"/></svg></button>
       <button type="button" class="tool words" id="lang"></button>
+      <button type="button" class="tool" id="open-board"><svg><use href="#i-cup"/></svg></button>
       <button type="button" class="tool" id="open-feedback"><svg><use href="#i-note"/></svg></button>
     </div>
   </header>
@@ -120,6 +122,25 @@
   <div class="pop-foot" id="pop-foot"></div>
 </dialog>
 
+<!-- The board of the best herders, and the player's name on it -->
+<dialog class="pop board" id="board" aria-labelledby="board-title">
+  <div class="pop-body">
+    <h2 id="board-title" tabindex="-1"></h2>
+    <div class="board-name" id="board-form">
+      <label for="board-name" id="board-ask"></label>
+      <input id="board-name" type="text" maxlength="20" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-describedby="board-note">
+      <p class="note" id="board-note"></p>
+    </div>
+    <p class="board-you" id="board-you"><span></span><button type="button" class="ghost" id="board-change"></button></p>
+    <ol class="board-list" id="board-list"></ol>
+    <p id="board-said" role="status"></p>
+  </div>
+  <div class="pop-foot">
+    <button type="button" class="door" id="board-save"></button>
+    <button type="button" class="ghost" id="close-board"></button>
+  </div>
+</dialog>
+
 <!-- A message from the player to the makers of the game -->
 <dialog class="pop feedback" id="feedback" aria-labelledby="feedback-title">
   <div class="pop-body">
@@ -164,6 +185,8 @@
 <script src="js/play.js"></script>
 <script src="js/film.js"></script>
 <script src="js/count.js"></script>
+<script src="js/names.js"></script>
+<script src="js/board.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

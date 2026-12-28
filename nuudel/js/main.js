@@ -17,6 +17,7 @@
     report: null,
     best: 0,
     record: false,
+    place: 0, // on the board of the best herders
   };
   let scene;
 
@@ -40,6 +41,13 @@
   const send = (events) => fetch('/count', { method: 'POST', body: events.join(' '), keepalive: true }).then((r) => r.ok, () => false);
   const counter = location.origin === HOME ? createCounter(store, send, today) : null;
 
+  // A copy opened from a disk has no server, so it has no board either.
+  const post = (body) => fetch('/board', { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout?.(15000) }).then(async (r) => ({ status: r.status, data: r.ok ? await r.json() : null })).catch(() => ({ status: 0, data: null }));
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join('');
+  const board = location.protocol.startsWith('http') ? createBoard(store, post, newId) : null;
+  /** Is something lying over the map? */
+  const covered = () => Play.busy || ['book', 'pop', 'feedback', 'board'].some((id) => $(id).open);
+
   const isNum = (n) => typeof n === 'number' && Number.isFinite(n);
   const isBookId = (id) => Boolean(signById[id]) || FACTS.some((f) => f.id === id);
   /** A saved game is only used if every part of it is what we expect. */
@@ -55,6 +63,7 @@
       && (g.camp == null || (byId[g.camp.id] && [g.camp.work, g.camp.done].every((x) => x && typeof x === 'object')))
       && (g.trouble == null || Object.keys(Engine.TROUBLES).includes(g.trouble))
       && (g.log === undefined || (Array.isArray(g.log) && g.log.every((x) => x && byId[x.id] && TEXT.mn.weather[`${SEASONS[x.turn % 4]}_${x.weather}`] && ['turn', 'herd', 'born', 'lost', 'sold', 'soil', 'cut', 'cashmere', 'used'].every((k) => isNum(x[k])))))
+      && [g.acts, g.began].every((x) => x === undefined || Array.isArray(x))
       && [g.known, g.learned].every((list) => Array.isArray(list) && list.every(isBookId))
       && Array.isArray(g.trail) && g.trail.every((id) => byId[id]));
   }
@@ -81,6 +90,9 @@
     $('lang').textContent = t('lang') === 'English' ? 'EN' : 'МН';
     $('lang').setAttribute('aria-label', t('lang'));
     $('close-book').setAttribute('aria-label', t('close'));
+    $('open-board').hidden = !board;
+    $('open-board').setAttribute('aria-label', t('board.name'));
+    $('open-board').title = t('board.name');
     $('open-feedback').setAttribute('aria-label', t('feedback.name'));
     $('open-feedback').title = t('feedback.name');
     $('play-out').setAttribute('aria-label', t('play.out'));
@@ -360,6 +372,7 @@
 
     const head = `<section class="part head"><h2 tabindex="-1">${title}</h2><p>${text}</p>
       <div class="total"><p><span>${t('total')}</span><b>${s.total}</b><small>/1000</small></p><em class="${state.record ? 'new' : ''}">${state.record ? t('record') : t('best', { n: Math.max(state.best, s.total) })}</em></div>
+      ${board ? `<button type="button" class="ghost to-board" data-board>${icon('cup')}<span>${t('board.name')}<small id="end-place">${state.place ? t('board.place', { n: state.place }) : ''}</small></span></button>` : ''}
       <div class="marks">${mark('landScore', t('acc.landHow', { a: was, b: now }), s.points.land, 400)}${mark('herdScore', t('acc.herdHow', { n: s.size.toFixed(1) }), s.points.herd, 400)}${mark('knownScore', t('acc.knownHow', { n: g.known.length, m: SIGNS.length + FACTS.length }), s.points.known, 200)}</div></section>`;
 
     const herd = part('of-herd', t('acc.herd'), herdCard(g.herd, Engine.START) + (acc ? facts([[t('acc.born'), signed(acc.born), 'good'], [t('acc.lost'), signed(-acc.lost), acc.lost ? 'bad' : ''], [t('acc.sold'), signed(-acc.sold)]]) : ''));
@@ -553,7 +566,7 @@
     const g = state.game;
     if (state.screen !== 'choose' || Engine.seasonOf(g) === 'winter' || g.guess?.turn === g.turn) return;
     await wait(calm.matches ? 0 : 650); // the new season first
-    if (state.game !== g || state.screen !== 'choose' || Play.busy || $('book').open || $('pop').open || $('feedback').open) return;
+    if (state.game !== g || state.screen !== 'choose' || covered()) return;
     await readSign(g);
     if (state.game !== g || state.screen !== 'choose') return;
     render();
@@ -719,6 +732,7 @@
     if (!g.over || g.trouble) return;
     const { title, total } = Engine.score(g);
     counter?.end(title);
+    board?.finish(g, total);
     state.record = total > state.best;
     if (state.record) store.write('best', state.best = total);
   }
@@ -850,7 +864,7 @@
     if (state.screen === 'end') Sound.play('end');
     render();
     showLand();
-    enter();
+    if (state.screen === 'end') toBoard(); else enter();
   }
   function call() {
     if (Engine.call(state.game)) { state.game.told = state.game.turn; Sound.play('learn'); persist(); render(); $('body').querySelector('h2')?.focus({ preventScroll: true }); }
@@ -898,10 +912,86 @@
       <h3>${t('bookFacts')} ${count(FACTS)}</h3>${learnt.length ? `<ul class="facts">${learnt.map((f) => `<li><b>${words(f)[0]}</b><p>${words(f)[1]}</p>${source(f.src)}</li>`).join('')}</ul>` : `<p class="note">${t('unknown')}</p>`}
       <h3>${t('sources')}</h3><ul class="sources">${Object.keys(SOURCES).map((s) => `<li>${source(s)}</li>`).join('')}</ul>
       ${counter ? `<p class="note">${t('counted')}</p>` : ''}
-      ${state.screen === 'title' ? '' : `<button type="button" class="ghost" data-look>${icon('look')}${t('look')}</button><button type="button" class="ghost" data-feedback>${icon('note')}${t('feedback.name')}</button><button type="button" class="ghost" id="home">${t('home')}</button>`}`;
+      ${state.screen === 'title' ? '' : `<button type="button" class="ghost" data-look>${icon('look')}${t('look')}</button>${board ? `<button type="button" class="ghost" data-board>${icon('cup')}${t('board.name')}</button>` : ''}<button type="button" class="ghost" data-feedback>${icon('note')}${t('feedback.name')}</button><button type="button" class="ghost" id="home">${t('home')}</button>`}`;
     $('book').showModal();
     $('book-body').scrollTop = 0;
     drawPictures($('book-body'));
+  }
+
+  // ---------- the board of the best herders ----------
+  let boardMode = 'list'; // ask: a first name after the first game, edit: another name, list
+  let spare = ''; // the name for someone who gives none
+  /** After a game: the first time ask for a name, later only send the result. */
+  async function toBoard() {
+    if (!board?.waiting) return;
+    if (board.name) return void notePlace(await board.load());
+    const g = state.game;
+    await wait(calm.matches ? 0 : 1200); // the score first
+    if (state.game === g && state.screen === 'end' && !covered()) openBoard();
+  }
+  function notePlace(data) {
+    state.place = data?.me?.rank || 0;
+    if ($('end-place')) $('end-place').textContent = state.place ? t('board.place', { n: state.place }) : '';
+  }
+  function openBoard() {
+    $('book').close();
+    spare = Names.random(state.lang);
+    setBoard(board.waiting && !board.name ? 'ask' : 'list');
+    if (!$('board').open) $('board').showModal();
+    if (boardMode === 'list') { $('board-title').focus({ preventScroll: true }); fillBoard(); }
+  }
+  function setBoard(mode) {
+    boardMode = mode;
+    const list = mode === 'list';
+    $('board-title').textContent = mode === 'ask' ? t('board.got', { n: store.read('unsent').total }) : t('board.name');
+    $('board-form').hidden = list;
+    $('board-ask').textContent = t(mode === 'ask' ? 'board.ask' : 'board.newName');
+    $('board-note').textContent = mode === 'ask' ? t('board.blank', { name: spare }) : t('board.seen');
+    $('board-name').value = mode === 'edit' ? board.name : '';
+    $('board-name').placeholder = mode === 'ask' ? spare : board.name;
+    $('board-you').hidden = !list || !board.name;
+    $('board-you').firstElementChild.textContent = t('board.you', { name: board.name });
+    $('board-change').textContent = t('board.change');
+    $('board-list').hidden = !list;
+    $('board-said').textContent = '';
+    $('board-save').hidden = list;
+    $('board-save').textContent = t(mode === 'ask' ? 'board.enter' : 'board.save');
+    $('close-board').hidden = mode === 'ask';
+    $('close-board').textContent = t(mode === 'edit' ? 'board.cancel' : 'close');
+    if (!list) requestAnimationFrame(() => { $('board-name').focus(); $('board-name').select(); });
+  }
+  async function fillBoard() {
+    const row = (p, rank) => {
+      const li = document.createElement('li');
+      li.className = p.me ? 'me' : '';
+      for (const [tag, text] of [['i', rank], ['span', p.name], ['b', p.score]]) li.appendChild(document.createElement(tag)).textContent = text; // names come from strangers: never as HTML
+      return li;
+    };
+    $('board-list').setAttribute('aria-busy', 'true');
+    $('board-said').textContent = $('board-list').children.length ? '' : t('board.loading');
+    const data = await board.load();
+    notePlace(data);
+    $('board-list').removeAttribute('aria-busy');
+    if (!$('board').open || boardMode !== 'list') return;
+    if (!data) {
+      $('board-said').textContent = t(board.waiting ? 'board.kept' : 'board.fail');
+      $('board-save').textContent = t('board.retry');
+      $('board-save').hidden = false;
+      return;
+    }
+    $('board-save').hidden = true;
+    const outside = data.me && !data.top.some((p) => p.me);
+    $('board-list').replaceChildren(...data.top.map((p, i) => row(p, i + 1)), ...(outside ? [row({ name: board.name, score: data.me.score, me: true }, data.me.rank)] : []));
+    $('board-list').classList.toggle('outside', Boolean(outside));
+    $('board-said').textContent = data.top.length ? (data.me ? '' : t('board.join')) : t('board.empty');
+  }
+  function saveName() {
+    if (boardMode !== 'list') {
+      board.call($('board-name').value, boardMode === 'ask' ? spare : board.name);
+      setBoard('list');
+      $('board-title').focus({ preventScroll: true });
+    }
+    fillBoard();
   }
 
   // ---------- a message to the makers ----------
@@ -972,19 +1062,24 @@
     if (!b) {
       if (e.target === $('book')) $('book').close(); // a tap beside the notebook
       if (e.target === $('feedback')) $('feedback').close();
+      if (e.target === $('board') && boardMode === 'list') $('board').close();
       if (state.picked && state.screen === 'choose' && e.target.closest('.omen')) pick(state.picked);
       return;
     }
-    const act = { stats: () => toggleHelp(), start, resume, go, next, yard, film: () => { Sound.wake(); story(false); }, look: changeLook, home: goHome, 'open-book': openBook, 'close-book': () => $('book').close(), copy: () => copy(b), 'open-feedback': openFeedback, 'send-feedback': sendFeedback, 'close-feedback': () => $('feedback').close() }[b.id];
+    const act = { stats: () => toggleHelp(), start, resume, go, next, yard, film: () => { Sound.wake(); story(false); }, look: changeLook, home: goHome, 'open-book': openBook, 'close-book': () => $('book').close(), copy: () => copy(b), 'open-board': openBoard, 'board-change': () => setBoard('edit'), 'board-save': saveName, 'close-board': () => (boardMode === 'edit' ? setBoard('list') : $('board').close()), 'open-feedback': openFeedback, 'send-feedback': sendFeedback, 'close-feedback': () => $('feedback').close() }[b.id];
     if (act) return void act();
     if (b.dataset.way) return answer(b.dataset.way);
     if (b.dataset.pop) return b.dataset.pop === 'next' ? next() : $('pop').close();
     if (b.dataset.call !== undefined) return call();
     if (b.dataset.gloss) return explain(b);
     if (b.dataset.look !== undefined) return changeLook();
+    if (b.dataset.board !== undefined) return openBoard();
     if (b.dataset.feedback !== undefined) return openFeedback();
     if (b.dataset.book !== undefined) return openBook();
   });
+  $('board-name').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveName(); } });
+  // Closing the question is an answer too: the player goes on the board under the spare name.
+  $('board').addEventListener('close', () => { if (boardMode === 'ask' && board.waiting && !board.name) { board.call('', spare); board.load().then(notePlace); } });
   $('feedback-text').addEventListener('input', () => say(''));
   $('sound').addEventListener('click', () => { Sound.set(!Sound.on); store.write('sound', Sound.on); drawSoundButton(); });
   $('lang').addEventListener('click', () => { state.lang = state.lang === 'mn' ? 'en' : 'mn'; store.write('lang', state.lang); render(true); });
@@ -1003,8 +1098,8 @@
     if (state.game?.trouble) askTrouble(); else if (state.screen === 'moving') next();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !state.picked || $('book').open || $('feedback').open) return;
-    if (!Play.busy) pick(state.picked);
+    if (e.key !== 'Escape' || !state.picked || covered()) return;
+    pick(state.picked);
   });
 
   function boot(kept) {

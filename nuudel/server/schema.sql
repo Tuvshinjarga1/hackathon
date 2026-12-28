@@ -20,3 +20,12 @@ CREATE TABLE IF NOT EXISTS feedback (
   turn   INTEGER           -- 0 to 11, empty before a game
 );
 CREATE INDEX IF NOT EXISTS feedback_day ON feedback (day);
+
+-- The board of the best herders: one line for each browser that finished a game.
+CREATE TABLE IF NOT EXISTS players (
+  id    TEXT    PRIMARY KEY, -- made up by the browser, never shown to anyone
+  name  TEXT    NOT NULL,    -- chosen by the player or picked at random, shown to everyone
+  score INTEGER NOT NULL,    -- the best one, out of 1000
+  at    INTEGER NOT NULL     -- when it was reached, milliseconds since 1970
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS players_score ON players (score DESC, at);

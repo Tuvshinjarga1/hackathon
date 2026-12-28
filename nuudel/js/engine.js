@@ -26,6 +26,7 @@
   const DIGGERS = 8; // horses it takes to open snow for the flock
   const SKILL = 2; // strength saved by work done with three stars
   const TEAM = 4; // cows or mares it takes to be worth the milking, horses to be worth the clipping
+  const MOST_ACTS = 300; // more than anyone can do in three years
   const OTOR_SHARE = 0.4; // the part of the herd's appetite that goes on otor
 
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
@@ -104,6 +105,8 @@
       stars: 0, // for work done by hand, up to three each time
       deeds: 0,
       log: [], // one short line for every season, for the account at the end
+      began: [...known], // what the notebook held at the start
+      acts: [], // everything the player did, in order, so that the game can be played again: see replay()
       over: null,
     };
   }
@@ -250,6 +253,7 @@
     if (s.guess?.turn === s.turn || !meanings(s).includes(weather)) return null;
     const right = sign.means === weather;
     const knew = s.known.includes(sign.id);
+    s.acts?.push(['guess', weather]);
     s.guess = { turn: s.turn, weather, right };
     s.asked = (s.asked || 0) + 1;
     s.right = (s.right || 0) + (right ? 1 : 0);
@@ -270,6 +274,7 @@
     const { id } = signOf(s);
     if (s.known.includes(id) || s.calls < 1) return false;
     s.calls -= 1;
+    s.acts?.push(['call']);
     return learn(s, id);
   }
 
@@ -277,6 +282,7 @@
   /** The family has come to a place. The season passes when it leaves the work: see leave(). */
   function arrive(s, id) {
     if (s.over) throw new Error('The game is over');
+    s.acts?.push(['arrive', id]);
     s.camp = { id, work: { hands: 0 }, done: {} };
     return s.camp;
   }
@@ -297,6 +303,7 @@
     const it = jobs(s).find((x) => x.id === job);
     if (!it?.open) return false;
     const { camp } = s;
+    s.acts?.push(['labour', job, value, stars]);
     camp.done[job] = stars;
     if (!it.free) camp.work[job] = value;
     if (stars === 3 && !it.free) camp.work.hands += 1;
@@ -304,7 +311,10 @@
     return true;
   }
   /** The work is over and the season goes by. */
-  const leave = (s) => move(s, s.camp.id, s.camp.work);
+  function leave(s) {
+    s.acts?.push(['leave']);
+    return move(s, s.camp.id, s.camp.work);
+  }
 
   /**
    * One thing that would have made the season better, for grandfather to tell afterwards.
@@ -457,6 +467,7 @@
   function face(s, way, stars = 0) {
     const id = s.trouble;
     if (!TROUBLES[id]?.[way]) return null;
+    s.acts?.push(['face', way, stars]);
     const o = { well: false, cond: 0, hay: 0, lost: 0, calf: 0, ...TROUBLES[id][way](s, byId[s.at]) };
     if (id === 'dust' && s.rope) { o.cond = Math.min(0, o.cond + 3); o.lost = 0; s.rope = false; } // everything was tied down
     const lost = Object.fromEntries(KINDS.map((k) => [k, o.lost && ['sheep', 'goat'].includes(k) ? Math.ceil(s.herd[k] * o.lost) : 0]));
@@ -476,6 +487,7 @@
 
   /** In autumn, before winter: trade animals for hay, ten at a time. */
   function sell(s, sheepTens, goatTens) {
+    s.acts?.push(['sell', sheepTens, goatTens]);
     const tens = (n) => Math.max(0, Math.floor(n / 10));
     const sheep = 10 * clamp(sheepTens, 0, tens(s.herd.sheep - 10));
     const goat = 10 * clamp(goatTens, 0, tens(s.herd.goat));
@@ -486,6 +498,32 @@
     s.sold = true;
     learn(s, 'goat');
     learn(s, 'bod');
+  }
+
+  /**
+   * Plays a finished game again from its beginning, so that the server need not believe a score.
+   * Returns the game at its end, or null if it could not have been played like this.
+   */
+  function replay({ seed, known, acts }) {
+    const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+    const real = (id) => SIGNS.some((x) => x.id === id) || FACTS.some((x) => x.id === id);
+    if (!int(seed, 0, 0xffffffff) || !Array.isArray(known) || !known.every(real) || new Set(known).size < known.length) return null;
+    if (!Array.isArray(acts) || acts.length > MOST_ACTS || !acts.every(Array.isArray)) return null;
+    const s = newGame(seed, known);
+    const can = {
+      guess: (weather) => !s.camp && seasonOf(s) !== 'winter' && guess(s, weather),
+      call: () => !s.camp && call(s),
+      arrive: (id) => !s.camp && PLACES.some((p) => p.id === id) && arrive(s, id),
+      labour: (job, value, stars) => s.camp && job !== 'trade' && (value === true || int(value, 1, MOST_FEED)) && int(stars, 0, 3) && labour(s, job, value, stars),
+      sell: (sheep, goat) => s.camp && seasonOf(s) === 'autumn' && int(sheep, 0, 999) && int(goat, 0, 999) && (sell(s, sheep, goat), true),
+      leave: () => s.camp && leave(s),
+      face: (way, stars) => Object.hasOwn(TROUBLES[s.trouble] || {}, way) && int(stars, 0, 3) && face(s, way, stars),
+    };
+    for (const [name, ...rest] of acts) {
+      if (s.trouble ? name !== 'face' : s.over) return null; // a trouble comes before anything else, and nothing after the end
+      if (!Object.hasOwn(can, name) || !can[name](...rest)) return null;
+    }
+    return s.over && !s.trouble ? s : null;
   }
 
   /** The three years looked back on. Null for a game saved before the seasons were written down. */
@@ -530,6 +568,6 @@
   return {
     SEASONS, YEARS, TURNS, KINDS, START, START_LAND, BUNDLE, GOOD_GOATS, CALLS_PER_YEAR, MOST_CUT, MOST_FEED, SKILL,
     newGame, seasonOf, yearOf, signOf, units, heads, goatShare, landHealth, distance,
-    believed, outcome, forecast, call, meanings, guess, praise, arrive, jobs, labour, leave, move, face, TROUBLES, sell, score, account, otorPlace, randomFrom, byId, signById,
+    believed, outcome, forecast, call, meanings, guess, praise, arrive, jobs, labour, leave, move, face, TROUBLES, sell, replay, score, account, otorPlace, randomFrom, byId, signById,
   };
 });
