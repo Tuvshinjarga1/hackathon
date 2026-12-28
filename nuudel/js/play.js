@@ -939,6 +939,7 @@
       // grandfather speaks: the work stands still behind him
       if (['teach', 'warn'].includes(mode)) { c.fillStyle = 'rgba(12,26,38,.55)'; c.fillRect(-f.ex - 5, -f.ey - 40, f.ex * 2 + 10, f.ey * 2 + 80); }
       if (mode === 'play') {
+        $('play-canvas').classList.toggle('armed', Boolean(g.tool && f.aim)); // the tool takes the place of the pointer
         if (g.tool && f.aim) g.tool(c, f.aim.x, f.aim.y, f.held, f.t);
         if (f.going) f.clock += dt;
         if (g.done() && !f.ended) { f.ended = true; f.going = false; wait(calm.matches ? 0 : 350).then(() => f?.game === g && result(false)); }
@@ -1227,6 +1228,7 @@
       const [dx, dy] = [p.x - was.x, p.y - was.y], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3.5));
       for (let i = 1; i <= n; i++) f?.game.touch(was.x + (dx * i) / n, was.y + (dy * i) / n, dx / n, dy / n);
     });
+    canvas.addEventListener('pointerleave', (e) => { if (f?.game?.tool && !f.held && e.pointerType === 'mouse') f.aim = null; }); // do not leave the tool behind
     const up = () => { if (!f) return; f.held = false; f.game?.lift?.(); };
     canvas.addEventListener('pointerup', up);
     canvas.addEventListener('pointercancel', up);
